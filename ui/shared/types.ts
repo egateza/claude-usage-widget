@@ -20,6 +20,7 @@ export interface SessionRecord {
 }
 
 export interface Status {
+  version: string;
   locale: string;
   statuslineInstalled: boolean;
   lastError: string | null;
@@ -114,3 +115,22 @@ export const EVENT_STATUS = "status:changed";
 export const EVENT_USAGE = "usage:updated";
 export const EVENT_PET_SETTINGS = "pet:settings";
 export const EVENT_STATS = "stats:updated";
+export const EVENT_UPDATE = "update:changed";
+export const EVENT_WHATS_NEW = "whatsnew:changed";
+
+/** src-tauri/src/updater.rs */
+export type UpdateStatus =
+  | { state: "idle" }
+  | { state: "checking" }
+  | { state: "upToDate" }
+  | { state: "available"; version: string }
+  | { state: "downloading"; percent: number | null }
+  | { state: "installing" }
+  | { state: "error"; message: string };
+
+/** src-tauri/src/whats_new.rs */
+export interface WhatsNew {
+  version: string;
+  /** Newest first; empty when the card is not shown. */
+  releases: { version: string; notes: string[] }[];
+}

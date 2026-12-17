@@ -187,6 +187,7 @@ Tooltip: `5 jam 42% (reset 1j 12m) · Mingguan 18%`. macOS: teks persen di sampi
 - Buka panel
 - Pasang statusline / Lepas statusline
 - Jalankan saat login ✓
+- Periksa pembaruan (menjadi "Pasang pembaruan vX" bila ada) · Yang baru
 - Keluar
 
 **Panel** = popup kecil ala menu tray, bukan window aplikasi: tanpa border, tidak bisa di-resize,
@@ -199,7 +200,20 @@ komposisi token, rincian tool, grafik 7 hari yang bisa diklik;
 daftar sesi aktif (sumber, project, model, context %, biaya), dan petunjuk bila statusline belum
 terpasang atau `rate_limits` kosong (mis. login dengan API key, bukan langganan).
 
-**Plugin Tauri:** `single-instance`, `autostart`. Settings disimpan di `config.json` milik app (`core::config`), bukan plugin `store`, karena subcommand statusline juga membacanya.
+**Pembaruan otomatis** (`src-tauri/src/updater.rs`, plugin `updater`): build rilis memeriksa
+`latest.json` di rilis GitHub terbaru 10 detik setelah start lalu tiap 6 jam; bila ada versi baru:
+notifikasi OS sekali per versi, banner "Perbarui sekarang" di panel, dan item menu tray. Pemasangan
+hanya setelah diklik (unduh dengan progres, verifikasi tanda tangan minisign, installer NSIS mode
+passive, lalu restart). Pemeriksaan otomatis yang gagal diam saja; pemeriksaan manual menampilkan hasilnya.
+
+**Yang baru** (`changelog.json`, `core::changelog`, `src-tauri/src/whats_new.rs`): catatan per versi
+dalam semua bahasa, tertanam di app. Kartu di panel muncul sekali setelah versi berubah (semua versi
+sejak `lastSeenVersion` di config), tidak muncul pada instalasi baru, dan bisa dibuka lagi dari menu tray.
+Test memastikan versi saat ini punya catatan di semua bahasa.
+
+Klik kanan di pet dan panel tidak membuka menu bawaan WebView.
+
+**Plugin Tauri:** `single-instance`, `autostart`, `updater`, `notification`. Settings disimpan di `config.json` milik app (`core::config`), bukan plugin `store`, karena subcommand statusline juga membacanya.
 
 ---
 

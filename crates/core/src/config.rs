@@ -20,6 +20,9 @@ pub struct Config {
     /// its output, and puts it back on uninstall.
     pub previous_status_line: Option<serde_json::Value>,
     pub pet: PetSettings,
+    /// Version whose "What's new" the user has seen (or that was installed
+    /// fresh). `None` in configs written before 0.2.0.
+    pub last_seen_version: Option<String>,
 }
 
 /// Pet characters, in menu order. Must match `CHARACTERS` in
@@ -103,6 +106,7 @@ impl Default for Config {
             locale: "auto".into(),
             previous_status_line: None,
             pet: PetSettings::default(),
+            last_seen_version: None,
         }
     }
 }
@@ -177,6 +181,7 @@ mod tests {
                 position: Some((10, -20)),
                 ..PetSettings::default()
             },
+            last_seen_version: Some("0.2.0".into()),
         };
         cfg.save(dir.path()).unwrap();
         assert_eq!(Config::load(dir.path()), cfg);

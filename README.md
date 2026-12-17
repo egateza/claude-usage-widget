@@ -23,7 +23,7 @@ npm install
 npm run tauri dev        # run the tray app with hot reload
 cargo test --workspace   # Rust tests (core logic, i18n key parity)
 npm run build            # typecheck + build the web UI
-npx tauri build          # release build and installers
+npx tauri build          # release build and installers (needs the signing key, see Releasing)
 ```
 
 Dev tools that print what the widget reads from your real transcripts:
@@ -50,6 +50,27 @@ Environment overrides, mainly for testing:
 
 - `CUW_DATA_DIR`: widget data folder (default: the OS data dir + `claude-usage-widget`)
 - `CLAUDE_CONFIG_DIR`: Claude Code config folder (default: `~/.claude`)
+
+## Releasing
+
+Updates are signed: the in-app updater only installs bundles signed with the key whose public half
+is in `src-tauri/tauri.conf.json` (`plugins.updater.pubkey`). The private key lives outside the
+repository (`~/.tauri/claude-usage-widget.key`); keep a backup, because without it existing installs
+can't be updated.
+
+1. Bump the version in `Cargo.toml`, `package.json` and `src-tauri/tauri.conf.json`, and add the
+   release notes in every language to `changelog.json` (`cargo test` checks this).
+2. Build with the signing key (PowerShell):
+   ```powershell
+   $env:TAURI_SIGNING_PRIVATE_KEY = Get-Content -Raw "$HOME\.tauri\claude-usage-widget.key"
+   $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = ""
+   npx tauri build
+   ```
+3. `node scripts/release.cjs` copies the installers to `target/release/upload/` and writes
+   `latest.json` there.
+4. Tag `vX.Y.Z`, push, and upload everything in `target/release/upload/` to a GitHub release
+   (`gh release create vX.Y.Z target/release/upload/* ...`). Installed widgets find it through
+   `releases/latest/download/latest.json`.
 
 ## Layout
 

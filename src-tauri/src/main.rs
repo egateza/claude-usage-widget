@@ -10,7 +10,9 @@ mod panel;
 mod pet;
 mod stats;
 mod tray;
+mod updater;
 mod usage;
+mod whats_new;
 
 use cuw_core::{cli, config::Config, i18n, paths};
 

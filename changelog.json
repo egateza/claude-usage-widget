@@ -1,0 +1,30 @@
+{
+  "0.2.0": {
+    "en": [
+      "Automatic updates: the widget checks for new versions and installs them with one click.",
+      "“What's new” appears in the panel after each update, and in the tray menu.",
+      "“Check for updates” in the tray menu.",
+      "Right-clicking the pet no longer opens the browser menu."
+    ],
+    "id": [
+      "Pembaruan otomatis: widget memeriksa versi baru dan memasangnya dengan satu klik.",
+      "“Yang baru” muncul di panel setelah setiap pembaruan, dan di menu tray.",
+      "“Periksa pembaruan” di menu tray.",
+      "Klik kanan pada pet tidak lagi membuka menu browser."
+    ]
+  },
+  "0.1.0": {
+    "en": [
+      "First release: usage limits in the tray and a popup panel.",
+      "Daily statistics from Claude Code transcripts: responses, tool uses, code edits, active time and tokens.",
+      "A floating pixel pet with 8 characters whose mood follows your usage.",
+      "English and Indonesian."
+    ],
+    "id": [
+      "Rilis pertama: batas pemakaian di tray dan panel popup.",
+      "Statistik harian dari transcript Claude Code: respons, pemakaian tool, edit kode, waktu aktif, dan token.",
+      "Pet pixel mengambang dengan 8 karakter yang mood-nya mengikuti pemakaianmu.",
+      "Bahasa Inggris dan Indonesia."
+    ]
+  }
+}

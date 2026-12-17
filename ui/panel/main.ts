@@ -5,11 +5,15 @@ import {
   setLocale, t, tCount,
 } from "../shared/i18n";
 import {
-  EVENT_LOCALE, EVENT_STATS, EVENT_STATUS, EVENT_USAGE, type DayStats, type RateWindow,
-  type StatsSnapshot, type Status, type UsageSnapshot,
+  EVENT_LOCALE, EVENT_STATS, EVENT_STATUS, EVENT_UPDATE, EVENT_USAGE, EVENT_WHATS_NEW,
+  type DayStats, type RateWindow, type StatsSnapshot, type Status, type UpdateStatus,
+  type UsageSnapshot, type WhatsNew,
 } from "../shared/types";
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+
+// No browser menu (Back, Reload, Inspect, ...) on right click.
+document.addEventListener("contextmenu", (e) => e.preventDefault());
 
 function levelColor(pct: number): string {
   if (pct >= 100) return "var(--off)";
@@ -34,6 +38,10 @@ let snapshot: UsageSnapshot | null = null;
 let stats: StatsSnapshot | null = null;
 /** Day picked in the week chart; null follows today (also across midnight). */
 let selected: string | null = null;
+let update: UpdateStatus = { state: "idle" };
+let whatsNew: WhatsNew | null = null;
+/** "Up to date" is shown for a few seconds after a manual check. */
+let upToDateUntil = 0;
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K, className = "", text = "",
@@ -165,6 +173,61 @@ function renderStats(): void {
   }
 }
 
+function renderUpdate(version: string): void {
+  const box = $("#update");
+  const text = $("#update-text");
+  const progress = $("#update-progress");
+  const action = $<HTMLButtonElement>("#update-action");
+  const u = update;
+  const latest = u.state === "upToDate" && Date.now() < upToDateUntil;
+  box.hidden = u.state === "idle" || (u.state === "upToDate" && !latest);
+  box.classList.toggle("error-state", u.state === "error");
+  progress.hidden = u.state !== "downloading";
+  action.hidden = u.state !== "available" && u.state !== "error";
+  switch (u.state) {
+    case "checking":
+      text.textContent = t("update.checking");
+      break;
+    case "upToDate":
+      text.textContent = t("update.latest", { version });
+      break;
+    case "available":
+      text.textContent = t("update.available", { version: u.version });
+      action.textContent = t("update.install");
+      break;
+    case "downloading":
+      text.textContent = u.percent == null
+        ? t("update.downloading_unknown")
+        : t("update.downloading", { pct: u.percent });
+      progress.querySelector<HTMLElement>(".fill")!.style.width = `${u.percent ?? 100}%`;
+      break;
+    case "installing":
+      text.textContent = t("update.installing");
+      break;
+    case "error":
+      text.textContent = t("update.error", { message: u.message });
+      action.textContent = t("update.retry");
+      break;
+  }
+}
+
+function renderWhatsNew(): void {
+  const card = $("#whatsnew");
+  const releases = whatsNew?.releases ?? [];
+  card.hidden = !releases.length;
+  if (!releases.length) return;
+  $("#whatsnew-title").textContent = t("whatsnew.title", { version: releases[0].version });
+  const body = $("#whatsnew-body");
+  body.replaceChildren();
+  releases.forEach((release, i) => {
+    // Older releases (after skipping versions) get their own small heading.
+    if (i > 0) body.append(el("h3", "", `v${release.version}`));
+    const list = el("ul");
+    for (const note of release.notes) list.append(el("li", "", note));
+    body.append(list);
+  });
+}
+
 function render(): void {
   if (!status) return;
   const s = status;
@@ -222,16 +285,21 @@ function render(): void {
   }
 
   renderStats();
+  renderUpdate(s.version);
+  renderWhatsNew();
 
   $("#count").textContent = tCount("panel.sessions", active.length);
   $("#datadir").textContent = t("panel.data_dir", { path: s.dataDir });
+  $("#version").textContent = t("panel.version", { version: s.version });
 }
 
 async function refresh(): Promise<void> {
-  [status, snapshot, stats] = await Promise.all([
+  [status, snapshot, stats, update, whatsNew] = await Promise.all([
     invoke<Status>("get_status"),
     invoke<UsageSnapshot | null>("get_snapshot"),
     invoke<StatsSnapshot | null>("get_stats"),
+    invoke<UpdateStatus>("get_update_status"),
+    invoke<WhatsNew>("get_whats_new"),
   ]);
   render();
 }
@@ -245,6 +313,22 @@ void listen<StatsSnapshot>(EVENT_STATS, (e) => {
   stats = e.payload;
   render();
 });
+void listen<UpdateStatus>(EVENT_UPDATE, (e) => {
+  update = e.payload;
+  if (update.state === "upToDate") {
+    upToDateUntil = Date.now() + 5_000;
+    setTimeout(render, 5_100);
+  }
+  render();
+});
+void listen(EVENT_WHATS_NEW, async () => {
+  whatsNew = await invoke<WhatsNew>("get_whats_new");
+  render();
+});
+$("#update-action").addEventListener("click", () => {
+  void invoke(update.state === "error" ? "check_update" : "install_update");
+});
+$("#whatsnew-dismiss").addEventListener("click", () => void invoke("dismiss_whats_new"));
 void listen(EVENT_LOCALE, () => void refresh());
 void listen(EVENT_STATUS, () => void refresh());
 document.addEventListener("visibilitychange", () => {

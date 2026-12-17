@@ -5,6 +5,7 @@
 
 pub mod activity;
 pub mod aggregate;
+pub mod changelog;
 pub mod claude_settings;
 pub mod cli;
 pub mod config;

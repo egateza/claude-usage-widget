@@ -22,6 +22,9 @@
   "tray.size_1": "Small (1x)",
   "tray.size_2": "Large (2x)",
   "tray.tooltip_usage": "5h {five}% · weekly {week}%",
+  "tray.check_update": "Check for updates",
+  "tray.install_update": "Install update v{version}",
+  "tray.whats_new": "What's new",
 
   "statusline.five_hour": "5h {pct}%",
   "statusline.seven_day": "7d {pct}%",
@@ -109,5 +112,21 @@
   "stats.week_hint": "Responses per day. Click a day to see it.",
   "stats.day_responses_one": "{date}: {count} response",
   "stats.day_responses_other": "{date}: {count} responses",
-  "stats.no_activity": "No Claude Code activity on this day."
+  "stats.no_activity": "No Claude Code activity on this day.",
+
+  "update.checking": "Checking for updates…",
+  "update.latest": "You're on the latest version (v{version}).",
+  "update.available": "Version {version} is available.",
+  "update.install": "Update now",
+  "update.downloading": "Downloading update… {pct}%",
+  "update.downloading_unknown": "Downloading update…",
+  "update.installing": "Installing the update. The widget will restart.",
+  "update.error": "Update failed: {message}",
+  "update.unreachable": "no update information found. Check your internet connection or try again later.",
+  "update.retry": "Try again",
+  "update.notify_title": "Claude Usage Widget {version} is available",
+  "update.notify_body": "Open the panel or the tray menu to update.",
+  "whatsnew.title": "What's new in v{version}",
+  "whatsnew.dismiss": "Got it",
+  "panel.version": "Version {version}"
 }

@@ -13,7 +13,8 @@ use tauri::{AppHandle, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, Wind
 
 use crate::panel::TrayAnchor;
 use crate::stats::StatsState;
-use crate::{commands, panel, pet, stats, tray, usage};
+use crate::updater::UpdaterState;
+use crate::{commands, panel, pet, stats, tray, updater, usage, whats_new};
 
 pub const PANEL: &str = "panel";
 
@@ -44,8 +45,14 @@ impl AppState {
 pub fn run() {
     let base = paths::data_dir();
     store::prune(&base, cuw_core::now_ms(), store::MAX_AGE_MS);
+    let had_config = paths::config_file(&base).exists();
+    let mut config = Config::load(&base);
+    let (whats_new, record_version) = whats_new::init(&mut config, had_config);
+    if record_version {
+        let _ = config.save(&base);
+    }
     let state = AppState {
-        config: Mutex::new(Config::load(&base)),
+        config: Mutex::new(config),
         base,
         last_error: Mutex::new(None),
         aggregator: Mutex::new(Aggregator::default()),
@@ -59,8 +66,12 @@ pub fn run() {
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             let _ = show_panel(app);
         }))
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_notification::init())
         .manage(state)
         .manage(StatsState::new())
+        .manage(UpdaterState::default())
+        .manage(whats_new)
         .manage(TrayAnchor::default())
         .invoke_handler(tauri::generate_handler![
             commands::get_status,
@@ -68,6 +79,11 @@ pub fn run() {
             commands::get_stats,
             commands::get_pet_view,
             commands::pet_ready,
+            commands::get_update_status,
+            commands::check_update,
+            commands::install_update,
+            commands::get_whats_new,
+            commands::dismiss_whats_new,
         ])
         .setup(|app| {
             // No Dock icon and no app menu bar: tray only.
@@ -76,6 +92,7 @@ pub fn run() {
             tray::create(app.handle())?;
             usage::start(app.handle());
             stats::start(app.handle());
+            updater::start(app.handle());
             pet::apply(app.handle())?;
             Ok(())
         })

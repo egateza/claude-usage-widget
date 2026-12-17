@@ -10,6 +10,9 @@ const canvas = document.querySelector<HTMLCanvasElement>("#pet")!;
 const ctx = canvas.getContext("2d")!;
 const bubble = document.querySelector<HTMLElement>("#bubble")!;
 
+// No browser menu (Back, Reload, Inspect, ...) on right click.
+document.addEventListener("contextmenu", (e) => e.preventDefault());
+
 let settings: PetSettings;
 let snapshot: UsageSnapshot | null = null;
 let dragging = false;

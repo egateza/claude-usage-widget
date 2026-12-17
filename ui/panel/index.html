@@ -12,6 +12,18 @@
         <h1 data-i18n="panel.title" data-tauri-drag-region></h1>
       </header>
 
+      <section id="update" class="notice" aria-live="polite" hidden>
+        <p id="update-text"></p>
+        <div id="update-progress" class="bar" hidden><div class="fill"></div></div>
+        <button id="update-action" type="button" hidden></button>
+      </section>
+
+      <section id="whatsnew" class="notice" hidden>
+        <h2 id="whatsnew-title"></h2>
+        <div id="whatsnew-body" class="stack"></div>
+        <button id="whatsnew-dismiss" type="button" data-i18n="whatsnew.dismiss"></button>
+      </section>
+
       <p id="statusline" class="status"></p>
       <p id="hint" class="hint" data-i18n="panel.install_hint" hidden></p>
       <p id="error" class="error" hidden></p>
@@ -70,6 +82,7 @@
       <footer>
         <small id="count"></small>
         <small id="datadir"></small>
+        <small id="version"></small>
       </footer>
     </main>
     <script type="module" src="./main.ts"></script>

@@ -22,6 +22,9 @@
   "tray.size_1": "Kecil (1x)",
   "tray.size_2": "Besar (2x)",
   "tray.tooltip_usage": "5 jam {five}% · mingguan {week}%",
+  "tray.check_update": "Periksa pembaruan",
+  "tray.install_update": "Pasang pembaruan v{version}",
+  "tray.whats_new": "Yang baru",
 
   "statusline.five_hour": "5j {pct}%",
   "statusline.seven_day": "7h {pct}%",
@@ -109,5 +112,21 @@
   "stats.week_hint": "Respons per hari. Klik satu hari untuk melihatnya.",
   "stats.day_responses_one": "{date}: {count} respons",
   "stats.day_responses_other": "{date}: {count} respons",
-  "stats.no_activity": "Tidak ada aktivitas Claude Code di hari ini."
+  "stats.no_activity": "Tidak ada aktivitas Claude Code di hari ini.",
+
+  "update.checking": "Memeriksa pembaruan…",
+  "update.latest": "Kamu sudah memakai versi terbaru (v{version}).",
+  "update.available": "Versi {version} tersedia.",
+  "update.install": "Perbarui sekarang",
+  "update.downloading": "Mengunduh pembaruan… {pct}%",
+  "update.downloading_unknown": "Mengunduh pembaruan…",
+  "update.installing": "Memasang pembaruan. Widget akan dimulai ulang.",
+  "update.error": "Pembaruan gagal: {message}",
+  "update.unreachable": "info pembaruan tidak ditemukan. Periksa koneksi internet atau coba lagi nanti.",
+  "update.retry": "Coba lagi",
+  "update.notify_title": "Claude Usage Widget {version} tersedia",
+  "update.notify_body": "Buka panel atau menu tray untuk memperbarui.",
+  "whatsnew.title": "Yang baru di v{version}",
+  "whatsnew.dismiss": "Mengerti",
+  "panel.version": "Versi {version}"
 }

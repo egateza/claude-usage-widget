@@ -13,12 +13,14 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}
 use tauri::{AppHandle, Emitter, Manager, Wry};
 
 use crate::app::{self, AppState};
-use crate::pet;
+use crate::{pet, updater, whats_new};
 
 const TRAY_ID: &str = "main";
 const OPEN_PANEL: &str = "open_panel";
 const TOGGLE_STATUSLINE: &str = "toggle_statusline";
 const QUIT: &str = "quit";
+const UPDATE: &str = "update";
+const WHATS_NEW: &str = "whats_new";
 const LOCALE_PREFIX: &str = "locale:";
 const PET_VISIBLE: &str = "pet:visible";
 const PET_ON_TOP: &str = "pet:on_top";
@@ -195,6 +197,18 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .collect::<tauri::Result<Vec<_>>>()?;
     let info = submenu(app, &t, "tray.info", &infos)?;
 
+    let update_label = match updater::available(app) {
+        Some(version) => t.t("tray.install_update", &[("version", &version)]),
+        None => t.t("tray.check_update", &[]),
+    };
+    let update = MenuItem::with_id(app, UPDATE, update_label, true, None::<&str>)?;
+    let whats_new = MenuItem::with_id(
+        app,
+        WHATS_NEW,
+        t.t("tray.whats_new", &[]),
+        true,
+        None::<&str>,
+    )?;
     let quit = MenuItem::with_id(app, QUIT, t.t("tray.quit", &[]), true, None::<&str>)?;
     Menu::with_items(
         app,
@@ -210,6 +224,9 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
             &PredefinedMenuItem::separator(app)?,
             &statusline,
             &language,
+            &PredefinedMenuItem::separator(app)?,
+            &update,
+            &whats_new,
             &PredefinedMenuItem::separator(app)?,
             &quit,
         ],
@@ -272,6 +289,8 @@ fn on_menu(app: &AppHandle, id: &str) {
             let _ = app.emit(EVENT_STATUS, ());
         }
         QUIT => app.exit(0),
+        UPDATE => updater::from_tray(app),
+        WHATS_NEW => whats_new::open(app),
         PET_VISIBLE => update_pet(app, |p| p.visible = !p.visible),
         PET_ON_TOP => update_pet(app, |p| p.always_on_top = !p.always_on_top),
         PET_CLICK_THROUGH => update_pet(app, |p| p.click_through = !p.click_through),
