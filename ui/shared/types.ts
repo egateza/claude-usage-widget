@@ -1,0 +1,116 @@
+// Mirrors the Rust types sent over IPC (crates/core/src/store.rs, src-tauri/src/commands.rs).
+
+export interface RateWindow {
+  usedPct: number;
+  /** Unix epoch seconds. */
+  resetsAt: number | null;
+}
+
+export interface SessionRecord {
+  sessionId: string;
+  /** Unix epoch milliseconds. */
+  receivedAt: number;
+  model: string | null;
+  projectDir: string | null;
+  version: string | null;
+  costUsd: number | null;
+  contextPct: number | null;
+  fiveHour: RateWindow | null;
+  sevenDay: RateWindow | null;
+}
+
+export interface Status {
+  locale: string;
+  statuslineInstalled: boolean;
+  lastError: string | null;
+  dataDir: string;
+}
+
+export type Mood = "idle" | "alert" | "panic" | "sleep" | "fresh" | "offline";
+
+/** crates/core/src/aggregate.rs */
+/** crates/core/src/activity.rs */
+export interface SessionActivity {
+  sessionId: string;
+  project: string | null;
+  /** cli, claude-vscode, sdk-cli, ... */
+  entrypoint: string | null;
+  lastActivity: number;
+}
+
+export interface LimitHit {
+  kind: string;
+  resetsAt: number;
+  at: number;
+}
+
+export interface UsageSnapshot {
+  fiveHour: RateWindow | null;
+  sevenDay: RateWindow | null;
+  /** Newest statusline update or transcript write, any client. */
+  lastUpdate: number | null;
+  /** When a statusline last reported the percentages. */
+  quotaUpdatedAt: number | null;
+  online: boolean;
+  justReset: boolean;
+  mood: Mood;
+  peakPct: number | null;
+  /** Statusline records from the last 10 minutes, newest first. */
+  sessions: SessionRecord[];
+  /** Sessions of any client active in the last 10 minutes, newest first. */
+  activeSessions: SessionActivity[];
+  limitHits: LimitHit[];
+  now: number;
+}
+
+/** crates/core/src/config.rs */
+export interface PetSettings {
+  visible: boolean;
+  character: string;
+  scale: number;
+  alwaysOnTop: boolean;
+  clickThrough: boolean;
+  /** When the usage bars show. */
+  info: "hover" | "always" | "never";
+  position: [number, number] | null;
+}
+
+export interface PetView {
+  locale: string;
+  settings: PetSettings;
+  snapshot: UsageSnapshot | null;
+}
+
+/** crates/core/src/stats.rs */
+export interface ToolCount {
+  name: string;
+  count: number;
+}
+
+export interface DayStats {
+  /** YYYY-MM-DD, local time. */
+  date: string;
+  responses: number;
+  toolUses: number;
+  codeEdits: number;
+  activeMinutes: number;
+  sessions: number;
+  inputTokens: number;
+  outputTokens: number;
+  cacheWriteTokens: number;
+  cacheReadTokens: number;
+  tools: ToolCount[];
+  otherTools: number;
+}
+
+export interface StatsSnapshot {
+  today: string;
+  /** Last 7 days, oldest first, today last. */
+  days: DayStats[];
+}
+
+export const EVENT_LOCALE = "locale:changed";
+export const EVENT_STATUS = "status:changed";
+export const EVENT_USAGE = "usage:updated";
+export const EVENT_PET_SETTINGS = "pet:settings";
+export const EVENT_STATS = "stats:updated";

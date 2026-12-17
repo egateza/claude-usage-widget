@@ -1,0 +1,20 @@
+[package]
+name = "claude-usage-widget"
+description = "Claude usage in your system tray, with a floating pixel pet"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+cuw-core = { path = "../crates/core" }
+serde.workspace = true
+serde_json.workspace = true
+notify-debouncer-mini = "0.8"
+tauri = { version = "2", features = ["tray-icon", "macos-private-api"] }
+tauri-plugin-single-instance = "2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_System_Console"] }

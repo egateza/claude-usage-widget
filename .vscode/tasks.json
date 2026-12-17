@@ -1,0 +1,44 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      // Vite dev server on :1420; debug builds load the UI from it (devUrl).
+      "label": "ui: dev server",
+      "type": "npm",
+      "script": "dev",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": { "regexp": "^__never_matches__$" },
+        "background": {
+          "activesBegins": true,
+          "beginsPattern": "VITE v",
+          "endsPattern": "ready in|Local:"
+        }
+      },
+      "presentation": { "reveal": "silent", "panel": "dedicated" }
+    },
+    {
+      "label": "cargo: build app",
+      "type": "cargo",
+      "command": "build",
+      "args": ["-p", "claude-usage-widget"],
+      "problemMatcher": ["$rustc"],
+      "group": "build"
+    },
+    {
+      "label": "debug: prepare app",
+      "dependsOn": ["ui: dev server", "cargo: build app"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      // Builds the core unit tests and copies the binary to a fixed path for the debugger.
+      "label": "cargo: build core tests",
+      "type": "shell",
+      "command": "${workspaceFolder}/.vscode/build-core-tests.ps1",
+      "options": { "shell": { "executable": "powershell", "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File"] } },
+      "problemMatcher": ["$rustc"]
+    }
+  ]
+}

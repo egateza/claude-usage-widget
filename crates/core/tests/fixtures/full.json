@@ -1,0 +1,40 @@
+{
+  "cwd": "/home/user/projects/demo",
+  "session_id": "6f1c9a52-3d7e-4b8a-9a0f-2c5d1e7b8f40",
+  "session_name": "demo",
+  "transcript_path": "/home/user/.claude/projects/demo/6f1c9a52.jsonl",
+  "version": "2.9.0",
+  "model": { "id": "claude-opus-5-5", "display_name": "Opus 5.5" },
+  "workspace": {
+    "current_dir": "/home/user/projects/demo/src",
+    "project_dir": "/home/user/projects/demo",
+    "added_dirs": []
+  },
+  "output_style": { "name": "default" },
+  "cost": {
+    "total_cost_usd": 1.2345,
+    "total_duration_ms": 456000,
+    "total_api_duration_ms": 120000,
+    "total_lines_added": 120,
+    "total_lines_removed": 30
+  },
+  "context_window": {
+    "total_input_tokens": 62800,
+    "total_output_tokens": 4100,
+    "context_window_size": 200000,
+    "used_percentage": 31.4,
+    "remaining_percentage": 68.6,
+    "current_usage": {
+      "input_tokens": 1200,
+      "output_tokens": 400,
+      "cache_creation_input_tokens": 800,
+      "cache_read_input_tokens": 60000
+    }
+  },
+  "exceeds_200k_tokens": false,
+  "rate_limits": {
+    "five_hour": { "used_percentage": 42, "resets_at": 1797000000 },
+    "seven_day": { "used_percentage": 18.5, "resets_at": 1797400000 }
+  },
+  "vim": null
+}

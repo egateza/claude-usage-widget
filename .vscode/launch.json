@@ -1,0 +1,105 @@
+{
+  // Debug configurations for Claude Usage Widget.
+  // Windows: "(Windows)" configs use cppvsdbg from the C/C++ extension (ms-vscode.cpptools).
+  // macOS/Linux: "(LLDB)" configs use the CodeLLDB extension (vadimcn.vscode-lldb).
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "App: tray + panel (Windows)",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/target/debug/claude-usage-widget.exe",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "preLaunchTask": "debug: prepare app"
+    },
+    {
+      "name": "App: tray + panel, sandbox data (Windows)",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/target/debug/claude-usage-widget.exe",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "environment": [
+        { "name": "CUW_DATA_DIR", "value": "${workspaceFolder}/target/dev-data" },
+        { "name": "CLAUDE_CONFIG_DIR", "value": "${workspaceFolder}/target/dev-claude" }
+      ],
+      "preLaunchTask": "debug: prepare app"
+    },
+    {
+      "name": "Statusline: sample input (Windows)",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/target/debug/claude-usage-widget.exe",
+      "args": ["statusline", "<", "${workspaceFolder}/crates/core/tests/fixtures/full.json"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "environment": [
+        { "name": "CUW_DATA_DIR", "value": "${workspaceFolder}/target/dev-data" }
+      ],
+      "preLaunchTask": "cargo: build app"
+    },
+    {
+      "name": "Core tests (Windows)",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/target/debug/cuw_core_tests.exe",
+      "args": [],
+      "cwd": "${workspaceFolder}/crates/core",
+      "console": "integratedTerminal",
+      "preLaunchTask": "cargo: build core tests"
+    },
+
+    {
+      "name": "App: tray + panel (LLDB)",
+      "type": "lldb",
+      "request": "launch",
+      "cargo": {
+        "args": ["build", "-p", "claude-usage-widget", "--bin", "claude-usage-widget"],
+        "filter": { "name": "claude-usage-widget", "kind": "bin" }
+      },
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "ui: dev server"
+    },
+    {
+      "name": "App: tray + panel, sandbox data (LLDB)",
+      "type": "lldb",
+      "request": "launch",
+      "cargo": {
+        "args": ["build", "-p", "claude-usage-widget", "--bin", "claude-usage-widget"],
+        "filter": { "name": "claude-usage-widget", "kind": "bin" }
+      },
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "CUW_DATA_DIR": "${workspaceFolder}/target/dev-data",
+        "CLAUDE_CONFIG_DIR": "${workspaceFolder}/target/dev-claude"
+      },
+      "preLaunchTask": "ui: dev server"
+    },
+    {
+      "name": "Statusline: sample input (LLDB)",
+      "type": "lldb",
+      "request": "launch",
+      "cargo": {
+        "args": ["build", "-p", "claude-usage-widget", "--bin", "claude-usage-widget"],
+        "filter": { "name": "claude-usage-widget", "kind": "bin" }
+      },
+      "args": ["statusline"],
+      "stdio": ["${workspaceFolder}/crates/core/tests/fixtures/full.json", null, null],
+      "cwd": "${workspaceFolder}",
+      "env": { "CUW_DATA_DIR": "${workspaceFolder}/target/dev-data" }
+    },
+    {
+      "name": "Core tests (LLDB)",
+      "type": "lldb",
+      "request": "launch",
+      "cargo": {
+        "args": ["test", "--no-run", "-p", "cuw-core", "--lib"],
+        "filter": { "name": "cuw_core", "kind": "lib" }
+      },
+      "cwd": "${workspaceFolder}/crates/core"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pet</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="root">
+      <div id="bubble-area"><div id="bubble" hidden></div></div>
+      <canvas id="pet" width="64" height="64" aria-label="Pet"></canvas>
+      <div id="info">
+        <div class="meter" id="five"><span class="label"></span><div class="bar"><div class="fill"></div></div><span class="pct"></span></div>
+        <div class="meter" id="week"><span class="label"></span><div class="bar"><div class="fill"></div></div><span class="pct"></span></div>
+        <div class="note" id="note" hidden></div>
+      </div>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

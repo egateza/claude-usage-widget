@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Claude Usage Widget</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <header data-tauri-drag-region>
+        <h1 data-i18n="panel.title" data-tauri-drag-region></h1>
+      </header>
+
+      <p id="statusline" class="status"></p>
+      <p id="hint" class="hint" data-i18n="panel.install_hint" hidden></p>
+      <p id="error" class="error" hidden></p>
+
+      <section id="limits" hidden>
+        <div class="meter" id="five">
+          <div class="row"><span data-i18n="panel.five_hour"></span><strong class="pct"></strong></div>
+          <div class="bar"><div class="fill"></div></div>
+          <small class="reset"></small>
+        </div>
+        <div class="meter" id="week">
+          <div class="row"><span data-i18n="panel.seven_day"></span><strong class="pct"></strong></div>
+          <div class="bar"><div class="fill"></div></div>
+          <small class="reset"></small>
+        </div>
+        <small id="quota-updated" class="hint"></small>
+      </section>
+      <p id="nolimits" class="hint" data-i18n="panel.no_limits" hidden></p>
+      <p id="nodata" class="hint" data-i18n="panel.no_data" hidden></p>
+
+      <section id="stats">
+        <p id="stats-loading" class="hint" data-i18n="stats.loading"></p>
+        <div id="stats-body" class="stack" hidden>
+          <h2 id="day-title"></h2>
+          <div class="tiles">
+            <div class="tile"><small data-i18n="stats.responses"></small><strong id="s-responses"></strong></div>
+            <div class="tile"><small data-i18n="stats.tool_uses"></small><strong id="s-tools"></strong></div>
+            <div class="tile"><small data-i18n="stats.code_edits"></small><strong id="s-edits"></strong></div>
+            <div class="tile"><small data-i18n="stats.active_time"></small><strong id="s-active"></strong></div>
+          </div>
+          <p id="day-empty" class="hint" data-i18n="stats.no_activity" hidden></p>
+
+          <div id="day-detail" class="stack">
+            <div class="block">
+              <div class="row"><span data-i18n="stats.tokens"></span><strong id="s-tokens"></strong></div>
+              <div id="token-bar" class="seg"></div>
+              <ul id="token-legend" class="legend"></ul>
+            </div>
+
+            <div class="block">
+              <div class="row"><span data-i18n="stats.tools"></span></div>
+              <div id="tool-bars" class="hbars"></div>
+            </div>
+          </div>
+
+          <div class="block">
+            <div class="row"><span data-i18n="stats.week"></span></div>
+            <div id="week-chart" class="week" role="group"></div>
+            <small class="hint" data-i18n="stats.week_hint"></small>
+          </div>
+        </div>
+      </section>
+
+      <section id="session" class="session" hidden></section>
+
+      <footer>
+        <small id="count"></small>
+        <small id="datadir"></small>
+      </footer>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
