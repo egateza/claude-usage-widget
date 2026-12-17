@@ -31,6 +31,7 @@ Dev tools that print what the widget reads from your real transcripts:
 ```sh
 cargo run -p cuw-core --example activity           # active sessions, limit hits
 cargo run -p cuw-core --example stats --release    # daily statistics (JSON)
+cargo run -p cuw-core --example tray_preview -- tray.png   # every tray icon (character × mood)
 ```
 
 ### Command line

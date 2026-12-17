@@ -89,6 +89,7 @@ pub fn refresh(app: &AppHandle, force: bool) {
     };
     if changed || force {
         tray::update_tooltip(app, Some(&snapshot));
+        tray::update_icon(app, Some(&snapshot));
         let _ = app.emit(EVENT_USAGE, &snapshot);
     }
 }

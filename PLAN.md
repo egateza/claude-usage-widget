@@ -172,8 +172,11 @@ Konfigurasi: `transparent`, `decorations: false`, `shadow: false`, `skipTaskbar`
 
 ## 5. Tray dan panel
 
-**Ikon tray:** 5 varian (idle/alert/panic/sleep/offline), diambil dari ekspor sprite prototipe
-lalu diperkecil ke 32 px (+ template monokrom untuk menu bar macOS).
+**Ikon tray:** kepala pixel-art 16×16 dari karakter pet yang sedang dipilih (8 karakter, palet
+sama dengan renderer pet; `crates/core/assets/tray-heads.json`, `core::tray_icon`), dengan ekspresi
+mengikuti mood: waspada (keringat kecil), panik (keringat besar), tidur (mata tertutup + "z"),
+fresh (mata senang + kilau), offline (abu-abu, redup). Digambar 2× (32 px) agar tajam.
+Preview: `cargo run -p cuw-core --example tray_preview -- out.png`.
 Tooltip: `5 jam 42% (reset 1j 12m) · Mingguan 18%`. macOS: teks persen di samping ikon.
 
 **Menu:**

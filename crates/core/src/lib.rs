@@ -14,6 +14,7 @@ pub mod paths;
 pub mod stats;
 pub mod statusline;
 pub mod store;
+pub mod tray_icon;
 
 /// Current time in milliseconds since the Unix epoch.
 pub fn now_ms() -> i64 {

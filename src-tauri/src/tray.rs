@@ -1,10 +1,13 @@
 //! Tray icon and its menu.
 
-use cuw_core::aggregate::UsageSnapshot;
+use std::sync::Mutex;
+
+use cuw_core::aggregate::{Mood, UsageSnapshot};
 use cuw_core::claude_settings;
 use cuw_core::config::{CHARACTERS, InfoMode, PetSettings};
 use cuw_core::i18n::{self, I18n};
-use cuw_core::paths;
+use cuw_core::{paths, tray_icon};
+use tauri::image::Image;
 use tauri::menu::{CheckMenuItem, IsMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, Wry};
@@ -29,11 +32,58 @@ pub const EVENT_LOCALE: &str = "locale:changed";
 /// Event sent to windows when the statusline setup changes.
 pub const EVENT_STATUS: &str = "status:changed";
 
+/// Tray icons are drawn at 2× (32 px): sharp at 100 % and 200 % display scale.
+const ICON_SCALE: u32 = 2;
+
+/// Character and mood the tray icon currently shows.
+static SHOWN: Mutex<Option<(String, Mood)>> = Mutex::new(None);
+
+/// Head of the pet's character with the expression of `mood`.
+fn icon_for(app: &AppHandle, mood: Mood) -> (String, Option<Image<'static>>) {
+    let character = app
+        .state::<AppState>()
+        .config
+        .lock()
+        .unwrap()
+        .pet
+        .character
+        .clone();
+    let side = tray_icon::GRID * ICON_SCALE;
+    let image = tray_icon::render(&character, mood, ICON_SCALE)
+        .map(|rgba| Image::new_owned(rgba, side, side));
+    (character, image)
+}
+
+/// Shows the pet's head for the snapshot's mood, if it changed.
+pub fn update_icon(app: &AppHandle, snapshot: Option<&UsageSnapshot>) {
+    let Some(tray) = app.tray_by_id(TRAY_ID) else {
+        return;
+    };
+    let mood = snapshot.map_or(Mood::Idle, |s| s.mood);
+    let (character, image) = icon_for(app, mood);
+    let mut shown = SHOWN.lock().unwrap();
+    if shown.as_ref() == Some(&(character.clone(), mood)) {
+        return;
+    }
+    if let Some(image) = image
+        && tray.set_icon(Some(image)).is_ok()
+    {
+        *shown = Some((character, mood));
+    }
+}
+
 pub fn create(app: &AppHandle) -> tauri::Result<()> {
-    let icon = app
-        .default_window_icon()
-        .cloned()
-        .expect("bundle icon missing from tauri.conf.json");
+    let (character, head) = icon_for(app, Mood::Idle);
+    let icon = match head {
+        Some(head) => {
+            *SHOWN.lock().unwrap() = Some((character, Mood::Idle));
+            head
+        }
+        None => app
+            .default_window_icon()
+            .cloned()
+            .expect("bundle icon missing from tauri.conf.json"),
+    };
     TrayIconBuilder::with_id(TRAY_ID)
         .icon(icon)
         .tooltip(app.state::<AppState>().i18n().t("tray.tooltip", &[]))
@@ -184,7 +234,9 @@ pub fn refresh(app: &AppHandle) {
     if let Ok(menu) = build_menu(app) {
         let _ = tray.set_menu(Some(menu));
     }
-    update_tooltip(app, crate::usage::latest(app).as_ref());
+    let snapshot = crate::usage::latest(app);
+    update_tooltip(app, snapshot.as_ref());
+    update_icon(app, snapshot.as_ref());
 }
 
 /// Tooltip with the current usage, e.g. "5h 42% · weekly 18%".

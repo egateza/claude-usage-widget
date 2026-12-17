@@ -1,0 +1,178 @@
+{
+  "cat": {
+    "skin": "c",
+    "palette": {"L":"#3b2418","b":"#c46a43","c":"#e8956b","d":"#f6b48d","p":"#e48e8e","s":"#c46a43","m":"#fbe3d2","n":"#d9606a","g":"#f0a0a0","E":"#2b1a10","H":"#ffffff"},
+    "grid": [
+      "................",
+      ".LL..........LL.",
+      ".LdL........LdL.",
+      ".LpcL......LcpL.",
+      ".LppcLLLLLLcppL.",
+      "LcddccsccsccddcL",
+      "LcdccccccccccdcL",
+      "LcdHEccccccHEdcL",
+      "LccEEccccccEEccL",
+      "LgccccmmmmccccgL",
+      "LbccmmmnnmmmccbL",
+      "LbbcmmmmmmmmcbbL",
+      ".LbbccmmmmccbbL.",
+      "..LLbbbbbbbbLL..",
+      "....LLLLLLLL....",
+      "................"
+    ]
+  },
+  "slime": {
+    "skin": "c",
+    "palette": {"L":"#1f4d3a","b":"#3fa36f","c":"#6fd39a","d":"#a8edc4","w":"#f2fff7","g":"#f49ab0","m":"#173a2b","E":"#173a2b","H":"#ffffff"},
+    "grid": [
+      "................",
+      ".......LL.......",
+      "......LddL......",
+      ".....LcddcL.....",
+      "....LccccccL....",
+      "...LccccccccL...",
+      "..LcwccccccwcL..",
+      ".LcwHEccccEHwcL.",
+      ".LccEEccccEEccL.",
+      "LcgccccccccccgcL",
+      "LcccccmccmcccccL",
+      "LbccccccccccccbL",
+      "LbbccccccccccbbL",
+      ".LbbbbbbbbbbbbL.",
+      "..LLLLLLLLLLLL..",
+      "................"
+    ]
+  },
+  "robot": {
+    "skin": "s",
+    "palette": {"L":"#2c3440","a":"#6b7685","b":"#6b7685","c":"#aeb7c4","d":"#d5dbe3","s":"#1d2a33","m":"#5ee0e6","G":"#4cd964","g":"#ff7a9a","E":"#5ee0e6","H":"#c8fbff"},
+    "grid": [
+      "................",
+      ".......GG.......",
+      ".......LL.......",
+      "..LLLLLLLLLLLL..",
+      ".LcddddddddddcL.",
+      ".LcLLLLLLLLLLcL.",
+      "LLcLssssssssLcLL",
+      "aLcLsHEssEHsLcLa",
+      "aLcLsEEssEEsLcLa",
+      "aLcLgssssssgLcLa",
+      "LLcLsssmmsssLcLL",
+      ".LcLLLLLLLLLLcL.",
+      ".LbccccccccccbL.",
+      "..LLLLLLLLLLLL..",
+      "................",
+      "................"
+    ]
+  },
+  "ghost": {
+    "skin": "e",
+    "palette": {"L":"#4a3b6b","b":"#9a8fc4","c":"#c4b9e6","d":"#e6e0fa","e":"#f6f3ff","g":"#f4a3c0","m":"#2a2240","E":"#2a2240","H":"#ffffff"},
+    "grid": [
+      "................",
+      "....LLLLLLLL....",
+      "...LdeeeeeedL...",
+      "..LdeeeeeeeedL..",
+      ".LdeeeeeeeeeedL.",
+      ".LdeeeeeeeeeedL.",
+      ".LdeHEeeeeEHedL.",
+      "LcdeEEeeeeEEedcL",
+      "LcdgeeeeeeeegdcL",
+      "LcdeeeemmeeeedcL",
+      "LccdeeeeeeeedccL",
+      "LcccddddddddcccL",
+      "LbccccccccccccbL",
+      "LbbcbbccccbbcbbL",
+      "LLLbLLbLLbLLbLLL",
+      "...L..L..L..L..."
+    ]
+  },
+  "dog": {
+    "skin": "c",
+    "palette": {"L":"#3b2414","b":"#bf7f30","c":"#e0a04a","d":"#f0bd72","m":"#fbefd9","k":"#2b1a10","E":"#2b1a10","H":"#2b1a10"},
+    "grid": [
+      "................",
+      ".LL..........LL.",
+      ".LdL........LdL.",
+      ".LmdL......LdmL.",
+      ".LmmcLLLLLLcmmL.",
+      "LccccccccccccccL",
+      "LcdccccccccccdcL",
+      "LcdEEccccccEEdcL",
+      "LcmccccmmccccmcL",
+      "LmmmmmmmmmmmmmmL",
+      "LmmmmmmkkmmmmmmL",
+      ".LmmmmmmmmmmmmL.",
+      ".LbmmmmmmmmmmbL.",
+      "..LLbbbbbbbbLL..",
+      "....LLLLLLLL....",
+      "................"
+    ]
+  },
+  "owl": {
+    "skin": "b",
+    "palette": {"L":"#2d1f14","k":"#26263a","a":"#6a4f35","b":"#8b6b4a","c":"#c4a588","y":"#d9a62e","o":"#e0a04a","E":"#2b1a10","H":"#ffffff"},
+    "grid": [
+      ".LLLLLLLLLLLLLL.",
+      "LkkkkkkkkkkkkykL",
+      ".LLkkkkkkkkkkyL.",
+      ".LaaaaaaaaaaayL.",
+      "LyyyybbbbbbyyyyL",
+      "LyHEybbbbEHyEHyL",
+      "LyEEybbbbbbyEEyL",
+      "LyyyybboobbyyyyL",
+      "LbbbbbboobbbbbbL",
+      "LbbccccccccccbbL",
+      "LbccccccccccccbL",
+      ".LbccccccccccbL.",
+      "..LLLLLLLLLLLL..",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "bat": {
+    "skin": "c",
+    "palette": {"L":"#0a060d","b":"#2a1d3f","c":"#3a2a55","p":"#7a2a50","w":"#ffffff","E":"#ffffff","H":"#ffffff"},
+    "grid": [
+      "................",
+      ".L............L.",
+      ".LL..........LL.",
+      ".LpL........LpL.",
+      ".LppL......LppL.",
+      "LcppcLLLLLLcppcL",
+      "LccccHccccHccccL",
+      "LcccEEccccEEcccL",
+      "LccccccccccccccL",
+      "LcccLwLwwLwLcccL",
+      "LbccccccccccccbL",
+      ".LbbccccccccbbL.",
+      "..LLbbbbbbbbLL..",
+      "....LLLLLLLL....",
+      "................",
+      "................"
+    ]
+  },
+  "dino": {
+    "skin": "c",
+    "palette": {"L":"#4a2410","b":"#c4621a","c":"#f08a2c","d":"#ffb062","e":"#ffd29a","y":"#f0c419","g":"#ff8aa0","E":"#2b1a10","H":"#ffffff"},
+    "grid": [
+      "................",
+      "...y...yy...y...",
+      "..yyy.LyyL.yyy..",
+      "..LLLLLLLLLLLL..",
+      ".LcddccccccddcL.",
+      "LcddccccccccddcL",
+      "LcdHEccccccHEdcL",
+      "LccEEccccccEEccL",
+      "LgccccccccccccgL",
+      "LbccccccccccccbL",
+      "LbceeeeeeeeeecbL",
+      ".LbeeeeeeeeeebL.",
+      "..LLbbbbbbbbLL..",
+      "....LLLLLLLL....",
+      "................",
+      "................"
+    ]
+  }
+}
