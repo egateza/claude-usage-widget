@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { formatPercent, relativeTime, setLocale, t, variants } from "../shared/i18n";
-import { EVENT_LOCALE, EVENT_PET_SETTINGS, EVENT_USAGE, type PetSettings, type PetView, type RateWindow, type UsageSnapshot } from "../shared/types";
+import { EVENT_LOCALE, EVENT_MEDIA, EVENT_PET_SETTINGS, EVENT_USAGE, type NowPlaying, type PetSettings, type PetView, type RateWindow, type UsageSnapshot } from "../shared/types";
 import { CHARACTERS, N, STATES, renderFrame, type PetState } from "./sprites/renderer.js";
 
 const win = getCurrentWindow();
@@ -16,6 +16,7 @@ document.addEventListener("contextmenu", (e) => e.preventDefault());
 let settings: PetSettings;
 let snapshot: UsageSnapshot | null = null;
 let dragging = false;
+let nowPlaying: NowPlaying | null = null;
 let state: PetState = "offline";
 let frame = 0;
 let timer: number | undefined;
@@ -66,24 +67,72 @@ function setState(next: PetState): void {
   schedule();
   // Speak up when things change in a way worth noticing.
   if (prev !== "drag" && (next === "panic" || next === "sleep" || next === "fresh")) say();
+  restBubble();
 }
 
+// Music and videos win over every mood but "fresh" (the tray icon still shows
+// the mood). Unlike the prototype they also win over offline: they often play
+// while Claude Code is idle.
 function wantedState(): PetState {
   if (dragging) return "drag";
-  return snapshot?.mood ?? "offline";
+  const mood = snapshot?.mood ?? "offline";
+  if (nowPlaying && settings.media && mood !== "fresh") return nowPlaying.kind === "music" ? "music" : "watch";
+  return mood;
 }
 
 // ---------- Speech bubble ----------
+// A line shows for a moment; while music or a video plays, the bubble
+// otherwise keeps showing its title ("♪ Song" / "▶ Video" with the artist or
+// channel below, long names end in "…").
 let bubbleTimer: number | undefined;
-function say(text?: string): void {
-  const lines = variants(`pet.lines.${state}`);
-  bubble.textContent = text ?? lines[Math.floor(Math.random() * lines.length)];
+let talking = false;
+let shownSong = "";
+
+function pop(): void {
   bubble.hidden = false;
   bubble.style.animation = "none";
   void bubble.offsetWidth;
   bubble.style.animation = "";
+}
+
+function say(text?: string): void {
+  const lines = variants(`pet.lines.${state}`);
+  bubble.textContent = text ?? lines[Math.floor(Math.random() * lines.length)];
+  bubble.title = "";
+  shownSong = "";
+  pop();
+  talking = true;
   window.clearTimeout(bubbleTimer);
-  bubbleTimer = window.setTimeout(() => (bubble.hidden = true), 2600);
+  bubbleTimer = window.setTimeout(() => {
+    talking = false;
+    restBubble();
+  }, 2600);
+}
+
+/** What the bubble shows when nobody talks: the song or video, or nothing. */
+function restBubble(): void {
+  if (talking) return;
+  const song = state === "music" || state === "watch" ? nowPlaying : null;
+  if (!song?.title) {
+    bubble.hidden = true;
+    shownSong = "";
+    return;
+  }
+  const key = `${song.kind}\n${song.title}\n${song.artist}`;
+  if (key === shownSong) return;
+  shownSong = key;
+  const title = document.createElement("span");
+  title.className = "song-title";
+  title.textContent = `${song.kind === "music" ? "♪" : "▶"} ${song.title}`;
+  bubble.replaceChildren(title);
+  if (song.artist) {
+    const artist = document.createElement("span");
+    artist.className = "song-artist";
+    artist.textContent = song.artist;
+    bubble.append(artist);
+  }
+  bubble.title = song.artist ? `${song.title} – ${song.artist}` : song.title;
+  pop();
 }
 
 function jump(): void {
@@ -205,7 +254,15 @@ void listen<UsageSnapshot>(EVENT_USAGE, (e) => {
   snapshot = e.payload;
   update();
 });
-void listen<PetSettings>(EVENT_PET_SETTINGS, (e) => applySettings(e.payload));
+void listen<PetSettings>(EVENT_PET_SETTINGS, (e) => {
+  applySettings(e.payload);
+  update();
+});
+void listen<NowPlaying | null>(EVENT_MEDIA, (e) => {
+  nowPlaying = e.payload;
+  update();
+  restBubble(); // the song may change without a state change
+});
 void listen<string>(EVENT_LOCALE, (e) => {
   setLocale(e.payload);
   renderInfo();
@@ -215,8 +272,10 @@ const view = await invoke<PetView>("get_pet_view");
 setLocale(view.locale);
 applySettings(view.settings);
 snapshot = view.snapshot;
+nowPlaying = view.nowPlaying;
 state = wantedState();
 draw();
+restBubble();
 schedule();
 renderInfo();
 await invoke("pet_ready");

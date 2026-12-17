@@ -20,3 +20,9 @@ tauri-plugin-notification = "2"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_System_Console"] }
+# Media sessions, for the pet's music animation (media.rs).
+windows = { version = "0.62", features = ["Foundation", "Foundation_Collections", "Media", "Media_Control"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# MPRIS, for the pet's music animation (media.rs). Already in the tree via Tauri.
+zbus = "5"

@@ -6,6 +6,7 @@
 mod app;
 mod commands;
 mod console;
+mod media;
 mod panel;
 mod pet;
 mod stats;

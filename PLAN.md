@@ -117,12 +117,23 @@ Aturan agregasi:
 | Urutan cek | State | Kondisi |
 |---|---|---|
 | 1 | `drag` | sedang diseret (ditentukan di UI) |
-| 2 | `offline` | `online == false` |
-| 3 | `fresh` | `justReset` |
-| 4 | `sleep` | `p >= 100` |
-| 5 | `panic` | `p > 80` |
-| 6 | `alert` | `p >= 50` |
-| 7 | `idle` | selain itu, termasuk `rate_limits` tidak ada |
+| 2 | `fresh` | `justReset` |
+| 3 | `music` / `watch` | ada musik / video yang diputar dan opsi media aktif (hanya pet, ditentukan di UI; ikon tray tetap mood kuota). Menang atas `offline`, beda dengan prototipe: media sering diputar saat Claude Code diam |
+| 4 | `offline` | `online == false` |
+| 5 | `sleep` | `p >= 100` |
+| 6 | `panic` | `p > 80` |
+| 7 | `alert` | `p >= 50` |
+| 8 | `idle` | selain itu, termasuk `rate_limits` tidak ada |
+
+**Deteksi media** (`src-tauri/src/media.rs`, cek tiap 2 detik selama pet tampil dan opsi aktif; membaca status play,
+aplikasi, judul, artis dan album, tidak disimpan): Windows lewat media session sistem (Spotify, browser, dll.), Linux
+lewat MPRIS di D-Bus, macOS hanya aplikasi Spotify dan Music lewat AppleScript (API media aplikasi lain ditutup
+untuk pihak ketiga sejak macOS 15.4, jadi browser/video tidak terbaca; pertama kali macOS minta izin Automation,
+`src-tauri/Info.plist`). Browser melabeli
+semua media sebagai musik, jadi dihitung **musik** bila aplikasinya pemutar musik yang dikenal (Spotify, Media Player,
+...) atau albumnya terisi (situs musik mengisi album, situs video tidak), selain itu **video**; musik menang bila
+keduanya diputar. Lagu di YouTube biasa ikut dianggap video. Judul tampil terus di bubble (`♪ lagu` / `▶ video`,
+artis/channel di bawahnya); klik pet memunculkan kalimat sebentar lalu kembali ke judul.
 
 ---
 
@@ -149,7 +160,9 @@ Aturan agregasi:
 Konfigurasi: `transparent`, `decorations: false`, `shadow: false`, `skipTaskbar`, `resizable: false`,
 `visibleOnAllWorkspaces`, ukuran ±160×200 (1x) / ±300×360 (@2x) untuk ruang bubble dan bar info.
 
-- **Renderer:** port dari `app.js` prototipe ke `ui/pet/sprites/renderer.js` (tetap JavaScript + `renderer.d.ts`, kode gambar tidak diubah supaya mudah disinkronkan ulang dengan prototipe; teks UI dipindah ke `locales/`).
+- **Renderer:** `ui/pet/sprites/renderer.js` dihasilkan dari `app.js` prototipe dengan
+  `node scripts/sync-renderer.cjs <app.js>` (kode gambar apa adanya; teks UI dipindah ke `locales/`). State atau
+  karakter baru juga perlu entri di `locales/`, `renderer.d.ts` dan `crates/core/src/config.rs`.
   - Pre-render semua frame karakter aktif sekali ke `ImageBitmap` (via `ImageData`, bukan 4.096 `fillRect`).
   - Loop pakai `setTimeout` sesuai `durs` per frame, **bukan** `requestAnimationFrame` 60 fps.
   - Animasi berhenti saat window disembunyikan (`visibilitychange`).
@@ -181,7 +194,7 @@ Tooltip: `5 jam 42% (reset 1j 12m) · Mingguan 18%`. macOS: teks persen di sampi
 
 **Menu:**
 - Tampilkan pet ✓
-- Selalu di atas ✓ · Click-through ✓ · Tampilkan bar info ✓
+- Selalu di atas ✓ · Click-through ✓ · Reaksi musik & video ✓ · Tampilkan bar info ✓
 - Karakter ▸ (8 pilihan) · Ukuran ▸ 1x / @2x
 - Bahasa ▸ Otomatis / English / Indonesia
 - Buka panel

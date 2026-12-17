@@ -1,4 +1,20 @@
 {
+  "0.3.0": {
+    "en": [
+      "The pet reacts to what you play: headphones and dancing for music, popcorn for videos (the robot drinks oil).",
+      "The song or video title stays above the pet while it plays.",
+      "Music and videos are told apart: music apps and music sites (Spotify, YouTube Music, ...) count as music, everything else as video.",
+      "Windows and Linux read the system media sessions, browsers included; macOS reads the Spotify and Music apps.",
+      "“React to music & videos” in the tray menu turns it off."
+    ],
+    "id": [
+      "Pet bereaksi pada yang kamu putar: pakai headphone dan bergoyang saat musik, makan popcorn saat video (robot minum oli).",
+      "Judul lagu atau video tampil di atas pet selama diputar.",
+      "Musik dan video dibedakan: aplikasi dan situs musik (Spotify, YouTube Music, dll.) dihitung musik, selain itu video.",
+      "Windows dan Linux membaca sesi media sistem, termasuk browser; macOS membaca aplikasi Spotify dan Music.",
+      "“Reaksi musik & video” di menu tray untuk mematikannya."
+    ]
+  },
   "0.2.0": {
     "en": [
       "Automatic updates: the widget checks for new versions and installs them with one click.",

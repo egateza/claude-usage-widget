@@ -1,6 +1,6 @@
 // Types for renderer.js, which stays plain JavaScript so it can be re-synced with the prototype.
 
-export type PetState = "idle" | "alert" | "panic" | "sleep" | "fresh" | "offline" | "drag";
+export type PetState = "idle" | "alert" | "panic" | "sleep" | "fresh" | "offline" | "music" | "watch" | "drag";
 
 /** Frame size in sprite pixels (square). */
 export const N: number;

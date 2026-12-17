@@ -11,6 +11,11 @@ It also reads the Claude Code transcripts (`~/.claude/projects/**/*.jsonl`, writ
 client: CLI, VS Code, SDK) to tell whether Claude Code is in use and to show daily statistics:
 responses, tool uses, code edits, active time and tokens.
 
+The pet also reacts to what your computer plays: it dances with headphones to music and eats popcorn
+during videos, with the title above it. Windows and Linux read the system media sessions (browsers
+included); macOS only sees the Spotify and Music apps. Titles are never stored; turn it off with
+"React to music & videos" in the tray menu.
+
 See [PLAN.md](PLAN.md) for the design and roadmap.
 
 ## Development
@@ -23,6 +28,7 @@ npm install
 npm run tauri dev        # run the tray app with hot reload
 cargo test --workspace   # Rust tests (core logic, i18n key parity)
 npm run build            # typecheck + build the web UI
+node scripts/sync-renderer.cjs <prototype app.js>   # regenerate the pet renderer from the mascot prototype
 npx tauri build          # release build and installers (needs the signing key, see Releasing)
 ```
 

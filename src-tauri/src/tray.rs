@@ -25,6 +25,7 @@ const LOCALE_PREFIX: &str = "locale:";
 const PET_VISIBLE: &str = "pet:visible";
 const PET_ON_TOP: &str = "pet:on_top";
 const PET_CLICK_THROUGH: &str = "pet:click_through";
+const PET_MEDIA: &str = "pet:media";
 const INFO_PREFIX: &str = "info:";
 const CHARACTER_PREFIX: &str = "character:";
 const SIZE_PREFIX: &str = "size:";
@@ -162,6 +163,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let show_pet = check(PET_VISIBLE, "tray.show_pet", pet.visible)?;
     let on_top = check(PET_ON_TOP, "tray.always_on_top", pet.always_on_top)?;
     let click_through = check(PET_CLICK_THROUGH, "tray.click_through", pet.click_through)?;
+    let media = check(PET_MEDIA, "tray.media", pet.media)?;
     let characters = CHARACTERS
         .iter()
         .map(|id| {
@@ -218,6 +220,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
             &show_pet,
             &on_top,
             &click_through,
+            &media,
             &info,
             &character,
             &size,
@@ -294,6 +297,7 @@ fn on_menu(app: &AppHandle, id: &str) {
         PET_VISIBLE => update_pet(app, |p| p.visible = !p.visible),
         PET_ON_TOP => update_pet(app, |p| p.always_on_top = !p.always_on_top),
         PET_CLICK_THROUGH => update_pet(app, |p| p.click_through = !p.click_through),
+        PET_MEDIA => update_pet(app, |p| p.media = !p.media),
         _ => {
             if let Some(pref) = id.strip_prefix(LOCALE_PREFIX) {
                 set_locale(app, pref);

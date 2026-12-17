@@ -74,12 +74,23 @@ export interface PetSettings {
   /** When the usage bars show. */
   info: "hover" | "always" | "never";
   position: [number, number] | null;
+  /** React to media: dance to music, watch videos. */
+  media: boolean;
 }
 
 export interface PetView {
   locale: string;
   settings: PetSettings;
   snapshot: UsageSnapshot | null;
+  /** What some app plays (src-tauri/src/media.rs), when the pet reacts to it. */
+  nowPlaying: NowPlaying | null;
+}
+
+/** src-tauri/src/media.rs. Title and artist (for a video: often the channel) are empty when the app does not tell them. */
+export interface NowPlaying {
+  kind: "music" | "video";
+  title: string;
+  artist: string;
 }
 
 /** crates/core/src/stats.rs */
@@ -114,6 +125,8 @@ export const EVENT_LOCALE = "locale:changed";
 export const EVENT_STATUS = "status:changed";
 export const EVENT_USAGE = "usage:updated";
 export const EVENT_PET_SETTINGS = "pet:settings";
+/** Payload: NowPlaying or null. */
+export const EVENT_MEDIA = "media:changed";
 export const EVENT_STATS = "stats:updated";
 export const EVENT_UPDATE = "update:changed";
 export const EVENT_WHATS_NEW = "whatsnew:changed";

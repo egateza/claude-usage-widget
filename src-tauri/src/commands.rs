@@ -10,7 +10,7 @@ use tauri::{AppHandle, State};
 use crate::app::AppState;
 use crate::updater::{self, UpdateStatus};
 use crate::whats_new::{self, WhatsNew};
-use crate::{pet, stats, usage};
+use crate::{media, pet, stats, usage};
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -51,6 +51,7 @@ pub struct PetView {
     pub locale: &'static str,
     pub settings: PetSettings,
     pub snapshot: Option<UsageSnapshot>,
+    pub now_playing: Option<media::NowPlaying>,
 }
 
 #[tauri::command]
@@ -59,6 +60,7 @@ pub fn get_pet_view(app: AppHandle, state: State<'_, AppState>) -> PetView {
         locale: state.locale(),
         settings: state.config.lock().unwrap().pet.clone(),
         snapshot: usage::latest(&app),
+        now_playing: media::now_playing(),
     }
 }
 

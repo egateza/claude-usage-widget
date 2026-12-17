@@ -24,6 +24,7 @@ html, body {
 
 #bubble-area { height: var(--bubble-h); width: 100%; display: flex; align-items: flex-end; justify-content: center; }
 #bubble {
+  box-sizing: border-box;
   max-width: calc(100% - 8px);
   padding: 3px 6px;
   background: #fffdf7;
@@ -33,6 +34,9 @@ html, body {
   text-align: center;
   animation: pop 140ms steps(2);
 }
+#bubble .song-title,
+#bubble .song-artist { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#bubble .song-artist { opacity: 0.7; }
 @keyframes pop { from { transform: scale(0.6); } to { transform: scale(1); } }
 
 #pet {

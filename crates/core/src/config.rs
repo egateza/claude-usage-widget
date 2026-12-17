@@ -46,6 +46,8 @@ pub struct PetSettings {
     pub info: InfoMode,
     /// Outer position of the pet window in physical pixels.
     pub position: Option<(i32, i32)>,
+    /// React to media: dance to music (headphones), watch videos (popcorn).
+    pub media: bool,
 }
 
 impl Default for PetSettings {
@@ -58,6 +60,7 @@ impl Default for PetSettings {
             click_through: false,
             info: InfoMode::Hover,
             position: None,
+            media: true,
         }
     }
 }
@@ -179,6 +182,7 @@ mod tests {
             pet: PetSettings {
                 scale: 2,
                 position: Some((10, -20)),
+                media: false,
                 ..PetSettings::default()
             },
             last_seen_version: Some("0.2.0".into()),

@@ -1,6 +1,6 @@
 // ---------- Pixel pet renderer ----------
-// Ported from the mascot prototype (claude-usage-widget-mascot/app.js). The drawing code is kept
-// as is so it stays easy to re-sync with the prototype; only UI text moved to /locales.
+// Generated from the mascot prototype (claude-usage-widget-mascot/app.js) by
+// scripts/sync-renderer.cjs: do not edit by hand. Only UI text moved to /locales.
 // Semua karakter digambar di frame 64×64 pixel dengan gaya pixel art "gambar tangan":
 // siluet dari bentuk pixel → shading bertingkat (3–5 warna per bagian, cahaya dari kiri-atas,
 // badan/kepala diarsir seperti bola) → outline gelap + garis sambungan antarbagian → detail,
@@ -16,7 +16,7 @@ const MX = (x) => N - 1 - x;   // cermin pixel kiri ↔ kanan (sumbu tengah 31.5
 // ---------- State (berdasarkan data statusline) ----------
 // durs = durasi tiap frame (ms). blinkLast = frame terakhir mata berkedip.
 // Frame timing per state. Labels and speech lines are translated: see /locales
-// (state.<name>.label, pet.lines.<name>).
+// (state.<name>, pet.lines.<name>).
 const STATES = {
   idle: { durs: [500, 500, 500, 500, 500, 140], blinkLast: true },
   alert: { durs: [280, 280, 280, 280, 280, 120], blinkLast: true },
@@ -24,6 +24,8 @@ const STATES = {
   sleep: { durs: [700, 700, 700, 700] },
   fresh: { durs: [200, 200, 200, 200] },
   offline: { durs: [900, 900, 900, 900, 600], blinkLast: true },
+  music: { durs: [250, 250, 250, 250] },
+  watch: { durs: [300, 300, 300, 300, 300, 120], blinkLast: true },
   drag: { durs: [150, 150, 150, 150] },
 };
 const ORDER = Object.keys(STATES);
@@ -37,6 +39,8 @@ const EXPR = {
   sleep:   { eyes: 'closed',  mouth: 'small' },
   fresh:   { eyes: 'arc',     mouth: 'grin',   cheeks: true },
   offline: { eyes: 'half',    mouth: 'flat' },
+  music:   { eyes: 'closed',  mouth: 'smile',  cheeks: true },   // mata terpejam menikmati lagu
+  watch:   { eyes: 'open',    mouth: 'small',  chew: true },     // fokus menatap layar sambil mengunyah
   drag:    { eyes: 'squeeze', mouth: 'open' },
 };
 
@@ -48,6 +52,7 @@ function motion(state, i) {
     case 'panic': return { dx: [-1, 1, -1, 1][i], dy: 0 };
     case 'fresh': return { dx: 0, dy: [0, -2, -3, -1][i] };
     case 'drag':  return { dx: [-1, 0, 1, 0][i], dy: 0 };
+    case 'music': return { dx: [-1, 0, 1, 0][i], dy: [0, -1, 0, -1][i] };   // bergoyang mengikuti ketukan
     default: return { dx: 0, dy: 0 };
   }
 }
@@ -178,9 +183,11 @@ const MOUTHS = {
 };
 const BEAK = { closed: ['bb', '.b'], open: ['bb', 'om', '.b'] };
 
-function faceHD(k, ch, state, blink) {
-  const F = ch.face, col = F.colors;
+function faceHD(k, ch, state, blink, f) {
+  const F = ch.face;
+  const col = state === 'watch' ? { ...F.colors, W: '#9fe0ff' } : F.colors;   // pantulan cahaya layar di mata
   const ex = { ...EXPR[state], ...(F.expr?.[state] || {}) };
+  if (ex.chew) ex.mouth = f ? 'open' : 'small';                               // mengunyah popcorn
   const eyes = blink ? 'closed' : ex.eyes;
   if (ex.brows && !blink) BROWS[ex.brows].forEach(([dx, dy]) => k.dotBoth(F.eyeX + dx, F.eyeY + dy, col.e));
   const EY = F.eyes ? { ...EYES, ...F.eyes } : EYES;  // karakter boleh punya bentuk mata sendiri
@@ -206,6 +213,8 @@ function faceHD(k, ch, state, blink) {
 const Z4 = ['####', '..#.', '.#..', '####'];
 const Z3 = ['##.', '.#.', '.##'];
 const PLUS = ['.#.', '###', '.#.'];
+const NOTE = ['..##', '..#.', '..#.', '###.', '###.'];        // ♪
+const NOTE2 = ['.####', '.#..#', '.#..#', '##.##', '##.##'];  // ♫
 
 function drawEffects(g, ch, state, i) {
   const [sx, sy] = ch.sweat;
@@ -218,6 +227,74 @@ function drawEffects(g, ch, state, i) {
     (i % 2 ? [[28, 2], [2, 9]] : [[2, 2], [28, 9]]).forEach(([x, y]) => { g.glyph(PLUS, x - 1, y - 1, '#ffd23f'); g.set(x, y, '#ffffff'); });
   }
   if (state === 'offline') for (let n = 0; n < Math.min(3, i); n++) g.set(26 + 2 * n, 3, '#8a8f98');
+  if (state === 'music') {                                       // not balok melayang naik bergantian
+    g.glyph(NOTE, 0, 13 - 2 * i, '#ff6b9a');
+    g.glyph(NOTE2, 27, 13 - 2 * ((i + 2) % 4), '#5b6ee1');
+  }
+}
+
+// kaleng oli emas berlabel hitam + ikon tetes oli, dengan sedotan ke mulut; tetes oli naik di sedotan.
+// snack = [x tengah, y atas kaleng]
+function drawOilCan(k, [cx, top], i, ch) {
+  const c = Math.round(cx - 0.5), x0 = c - 5, x1 = c + 6, bot = top + 11;
+  // sedotan: dari tutup kaleng ke mulut (garis merah-putih), digambar dulu agar kaleng menutup pangkalnya
+  const s0 = [c + 3, top - 1], s1 = [c + 1, ch.face.mouthY + 1];
+  const n = s0[1] - s1[1];
+  for (let t = 0; t <= n; t++) {
+    const x = Math.round(s0[0] + ((s1[0] - s0[0]) * t) / n), y = s0[1] - t;
+    k.dot(x - 1, y, '#3a2a08'); k.dot(x + 1, y, '#3a2a08');                 // garis tepi sedotan
+    k.dot(x, y, ((y >> 1) % 2) ? '#ff5a5a' : '#ffffff');
+  }
+  const p = ((i % 4) + 1) / 5, oy = Math.round(s0[1] - n * p);              // tetes oli naik
+  k.dot(Math.round(s0[0] + (s1[0] - s0[0]) * p), oy, '#5a3a08');
+  for (let y = top; y <= bot; y++) for (let x = x0; x <= x1; x++) {
+    let col;
+    if (x === x0 || x === x1 || y === top || y === bot) col = '#3a2a08';                // outline
+    else if (y === top + 1 || y === bot - 1) col = x >= x1 - 2 ? '#8a8f98' : '#c8ccd4'; // tutup & dasar logam
+    else if (y >= top + 4 && y <= top + 7) col = '#1a1a1a';                             // label hitam
+    else col = x <= x0 + 2 ? '#f6d460' : x >= x1 - 2 ? '#b88a10' : '#e6b422';           // badan emas bershading
+    k.dot(x, y, col);
+  }
+  [[0, 0], [-1, 1], [0, 1], [1, 1], [-1, 2], [0, 2], [1, 2], [0, 3]]                  // ikon tetes oli di label
+    .forEach(([dx, dy]) => k.dot(c + dx, top + 4 + dy, dy === 1 && dx === -1 ? '#ffe08a' : '#ffb000'));
+}
+
+// ember popcorn bergaris merah-putih dipegang di depan badan + tumpukan popcorn + satu butir meletup.
+// snack = [x tengah, y atas ember]
+function drawPopcorn(k, [cx, top], i) {
+  const c = Math.round(cx - 0.5);
+  for (let j = 0; j < 10; j++) {
+    const w = 8 - (j >> 2), x0 = c - w + 1, x1 = c + w;     // makin ke bawah makin sempit
+    for (let x = x0; x <= x1; x++) {
+      const y = top + j;
+      if (x === x0 || x === x1 || j === 9) { k.dot(x, y, '#3a1010'); continue; }
+      if (j === 0) { k.dot(x, y, x > x1 - 3 ? '#d8d0c8' : '#ffffff'); continue; }   // bibir ember
+      const red = ((x - x0 - 1) >> 1) % 2 === 0, dark = x >= x1 - 2;
+      k.dot(x, y, red ? (dark ? '#b82a30' : '#e0383e') : (dark ? '#e0d4c4' : '#fff4e6'));
+    }
+  }
+  // tumpukan popcorn (butir 2×2 krem dengan bayangan kuning) menyembul di atas ember
+  [[-6, -1], [-3, -2], [0, -3], [3, -2], [6, -1], [-5, -3], [-1, -4], [2, -4], [5, -3], [-2, -1], [1, -1], [4, -1]]
+    .forEach(([dx, dy]) => {
+      const x = c + dx, y = top + dy;
+      k.dot(x, y, '#fff3c4'); k.dot(x + 1, y, '#fff3c4'); k.dot(x, y + 1, '#fff3c4'); k.dot(x + 1, y + 1, '#f0c860');
+    });
+  const px = c + (i % 2 ? 5 : -5), py = top - 6 - (i % 3) * 2;          // butir yang meletup
+  k.dot(px, py, '#fff3c4'); k.dot(px + 1, py, '#fff3c4'); k.dot(px, py + 1, '#f0c860'); k.dot(px + 1, py + 1, '#fff3c4');
+}
+
+// headphone: bando melengkung di atas kepala + dua bantalan di sisi kepala.
+// phones = [x kiri bantalan, y atas bantalan, y puncak bando] (sisi kanan dicerminkan)
+function drawPhones(k, [x0, y0, top]) {
+  const rx = 31.5 - (x0 + 2), ry = y0 - top;
+  const arc = (fn) => { for (let t = 0; t <= Math.PI / 2 + 0.01; t += 0.01) fn(Math.floor(31.5 - rx * Math.cos(t)), Math.round(y0 - ry * Math.sin(t))); };
+  arc((x, y) => { k.dotBoth(x, y - 1, '#14141c'); k.dotBoth(x, y + 1, '#14141c'); });
+  arc((x, y) => k.dotBoth(x, y, '#4a4a62'));
+  for (let y = y0; y <= y0 + 9; y++) for (let x = x0; x <= x0 + 4; x++) {
+    const ex = x === x0 || x === x0 + 4, ey = y === y0 || y === y0 + 9;
+    if (ex && ey) continue;                                      // sudut membulat
+    k.dotBoth(x, y, ex || ey ? '#14141c' : x === x0 + 1 ? '#ff9a9a' : x === x0 + 3 ? '#c94a4a' : '#ff6b6b');
+  }
 }
 
 function drawHD(ch, f, state, i, blink) {
@@ -225,8 +302,10 @@ function drawHD(ch, f, state, i, blink) {
   ch.shape(k, f, state, i);
   shadeHD(k, ch);
   ch.details?.(k, f, state, i);
-  (ch.drawFace || faceHD)(k, ch, state, blink);
+  (ch.drawFace || faceHD)(k, ch, state, blink, f);
   ch.overlay?.(k, f, state, i);                  // aksesori di atas wajah (mis. kacamata)
+  if (state === 'music') drawPhones(k, ch.phones);
+  if (state === 'watch') (ch.snackType === 'oil' ? drawOilCan : drawPopcorn)(k, ch.snack || [31.5, 44], i, ch);
   const g = { set: (x, y, c) => { for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) k.dot(2 * x + b, 2 * y + a, c); } };
   g.rect = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) g.set(x, y, c); };
   g.glyph = (rows, x, y, c) => rows.forEach((r, j) => [...r].forEach((s, n) => { if (s === '#') g.set(x + n, y + j, c); }));
@@ -245,6 +324,8 @@ const BAT_EXPR = {
   sleep:   { eyes: 'closed',                    mouth: 'small' },
   fresh:   { eyes: 'glare',   brows: 'angry',   mouth: 'teeth' },
   offline: { eyes: 'half',                      mouth: 'line' },
+  music:   { eyes: 'closed',                    mouth: 'teeth' },   // menikmati lagu sambil menyeringai
+  watch:   { eyes: 'glare',                     mouth: 'fangs' },   // menatap layar dengan tajam
   drag:    { eyes: 'squeeze',                   mouth: 'open' },
 };
 const BAT_EYES = { // glyph sisi kiri (dicerminkan)
@@ -290,7 +371,7 @@ const GOLD = ['#a8801c', '#d4a72c', '#f0cd5a'];
 // sweat: posisi keringat (grid 32). float: melayang. oy: geser vertikal seluruh sprite.
 const CHARACTERS = {
   cat: {
-    line: '#3b2418', shadow: [14, 49, 60], sweat: [23, 9],
+    line: '#3b2418', shadow: [14, 49, 60], sweat: [23, 9], phones: [9, 22, 11],
     // Kucing duduk menghadap depan. Siluet dari poligon (setengah kiri, dicerminkan):
     // kepala lebar dengan pipi sedikit mengembang, badan seperti buah pir, dua kaki depan, ekor melengkung.
     mats: {
@@ -330,7 +411,7 @@ const CHARACTERS = {
   },
 
   slime: {
-    line: '#1f4d3a', shadow: [10, 53, 60], sweat: [26, 14],
+    line: '#1f4d3a', shadow: [10, 53, 60], sweat: [26, 14], phones: [9, 33, 19], snack: [46, 46],
     mats: { body: { tones: ['#1f6e45', '#3fa36f', '#6fd39a', '#a8edc4', '#d4f7e2'], sphere: [31.5, 42, 21, 16] } },
     shape(k, f, state) {
       const tall = state === 'drag' ? 1 : lazy(state) ? 0 : f;                  // squish & stretch
@@ -349,7 +430,8 @@ const CHARACTERS = {
   },
 
   robot: {
-    line: '#2c3440', shadow: [12, 51, 60], sweat: [28, 7],
+    line: '#2c3440', shadow: [12, 51, 60], sweat: [28, 7], phones: [6, 21, 9],
+    snack: [31.5, 43], snackType: 'oil',                                        // robot minum oli, bukan popcorn
     mats: {
       head:  { tones: T_METAL, band: 2 },
       body:  { tones: T_METAL, band: 2 },
@@ -384,11 +466,12 @@ const CHARACTERS = {
       [26, 31, 36].forEach((x, n) => k.paintRect(x, 48, x + 1, 49, on[n], ['body']));
     },
     face: { eyeX: 20, eyeY: 21, mouthY: 30,
+            expr: { watch: { chew: false, mouth: 'small' } },                    // menyeruput oli lewat sedotan
             colors: { e: '#5ff0e0', W: '#d8fffb', k: '#2a8a80', c: '#f47b9a', o: '#5ff0e0', m: '#0f1a20', g: '#2a8a80' } },
   },
 
   ghost: {
-    line: '#4a3b6b', float: true, oy: 2, shadow: [16, 47, 60], sweat: [25, 6],
+    line: '#4a3b6b', float: true, oy: 2, shadow: [16, 47, 60], sweat: [25, 6], phones: [8, 22, 6], snack: [31.5, 42],
     mats: {
       body: { tones: ['#9a8fc4', '#c4b9e6', '#e6e0fa', '#f6f3ff', '#ffffff'], sphere: [31.5, 30, 21, 24] },
       hand: { tones: ['#c4b9e6', '#e6e0fa', '#f6f3ff', '#ffffff'], seam: ['body'] },
@@ -409,7 +492,7 @@ const CHARACTERS = {
     // tegak dengan bagian dalam krem, topeng putih-krem di pipi & moncong, dua titik "alis" krem,
     // mata almond dengan bagian putih & pupil melirik ke samping (side-eye khas doge), hidung hitam
     // besar, senyum tipis. Badan duduk, kalung merah berliontin emas, kaus kaki krem, ekor melingkar.
-    line: '#3d2410', shadow: [14, 49, 60], sweat: [24, 8],
+    line: '#3d2410', shadow: [14, 49, 60], sweat: [24, 8], phones: [10, 20, 10],
     mats: {
       head:  { tones: T_GOLD, sphere: [31.5, 27, 20, 15] },
       body:  { tones: T_GOLD, sphere: [31.5, 49, 13, 9], seam: ['head'] },
@@ -471,7 +554,7 @@ const CHARACTERS = {
   },
 
   owl: {
-    line: '#2d1f14', shadow: [12, 51, 60], sweat: [27, 10],
+    line: '#2d1f14', shadow: [12, 51, 60], sweat: [27, 10], phones: [8, 22, 15],
     mats: {
       body:  { tones: T_OWL, sphere: [31.5, 34, 21, 22] },
       tuft:  { tones: T_OWL.slice(0, 4) },
@@ -529,7 +612,7 @@ const CHARACTERS = {
   bat: {
     // Kelelawar seram: telinga lancip mencuat, mata putih menyipit, alis marah, seringai penuh gigi,
     // sayap kelelawar asli (lengan → pergelangan bercakar → jari, membran melengkung ke dalam).
-    line: '#0a060d', float: true, oy: 4, shadow: [18, 45, 60], sweat: [21, 10],
+    line: '#0a060d', float: true, oy: 4, shadow: [18, 45, 60], sweat: [21, 10], phones: [14, 26, 15], snack: [31.5, 45],
     mats: {
       body:  { tones: ['#150d1b', '#221829', '#33263f', '#463656', '#5e4a72'], sphere: [31.5, 33, 14, 15] },
       ear:   { tones: ['#170e1d', '#271c31', '#372a46', '#4b3b5f'], seam: ['body'] },
@@ -598,7 +681,7 @@ const CHARACTERS = {
   },
 
   dino: {
-    line: '#4a2410', shadow: [12, 51, 60], sweat: [27, 7],
+    line: '#4a2410', shadow: [12, 51, 60], sweat: [27, 7], phones: [11, 20, 8],
     mats: {
       head:  { tones: T_DINO, sphere: [31.5, 24, 17, 14] },
       body:  { tones: T_DINO, sphere: [31.5, 44, 16, 13], seam: ['head'] },
@@ -686,6 +769,5 @@ function frameAt(state, ms) {
   for (let i = 0; i < d.length; i++) { if (r < d[i]) return i; r -= d[i]; }
   return 0;
 }
-
 
 export { N, STATES, ORDER, CHARACTERS, renderFrame, frameAt };

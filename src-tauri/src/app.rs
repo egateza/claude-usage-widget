@@ -14,7 +14,7 @@ use tauri::{AppHandle, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, Wind
 use crate::panel::TrayAnchor;
 use crate::stats::StatsState;
 use crate::updater::UpdaterState;
-use crate::{commands, panel, pet, stats, tray, updater, usage, whats_new};
+use crate::{commands, media, panel, pet, stats, tray, updater, usage, whats_new};
 
 pub const PANEL: &str = "panel";
 
@@ -92,6 +92,7 @@ pub fn run() {
             tray::create(app.handle())?;
             usage::start(app.handle());
             stats::start(app.handle());
+            media::start(app.handle());
             updater::start(app.handle());
             pet::apply(app.handle())?;
             Ok(())
