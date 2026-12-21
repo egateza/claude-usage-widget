@@ -69,7 +69,14 @@ body[data-info="hover"] #info { opacity: 0; transition: opacity 120ms steps(3); 
 body[data-info="hover"]:hover #info { opacity: 1; }
 .meter { display: grid; grid-template-columns: 2.2em 1fr 3em; align-items: center; gap: 4px; }
 .meter[hidden] { display: none; }
-.bar { height: calc(6px * var(--scale)); background: #3a2f28; border: 1px solid var(--line); }
+/* Dark border plus a light outer ring, like the text outline: an empty bar
+   stays visible on dark and light desktops alike. */
+.bar {
+  height: calc(6px * var(--scale));
+  background: #4a3d34;
+  border: 1px solid var(--line);
+  box-shadow: 0 0 0 1px rgba(255, 253, 247, 0.6);
+}
 .fill { height: 100%; width: 0; background: var(--ok); }
 .pct { text-align: right; }
 .note { text-align: center; }

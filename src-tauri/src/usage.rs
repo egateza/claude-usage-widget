@@ -76,11 +76,12 @@ pub fn refresh(app: &AppHandle, force: bool) {
     let activity = projects_dir()
         .map(|dir| state.activity.lock().unwrap().scan(&dir, now, ONLINE_MS))
         .unwrap_or_default();
-    let snapshot = state
-        .aggregator
-        .lock()
-        .unwrap()
-        .snapshot(&records, &activity, now);
+    let snapshot = state.aggregator.lock().unwrap().snapshot(
+        &records,
+        crate::quota_api::latest().as_ref(),
+        &activity,
+        now,
+    );
     let changed = {
         let mut last = state.snapshot.lock().unwrap();
         let changed = last.as_ref().is_none_or(|prev| !prev.same_as(&snapshot));

@@ -2,11 +2,11 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Claude Usage Widget",
   "mainBinaryName": "claude-usage-widget",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "identifier": "dev.claudeusagewidget.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
-    "devUrl": "http://localhost:1420",
+    "devUrl": "http://localhost:1430",
     "beforeBuildCommand": "npm run build",
     "frontendDist": "../dist"
   },

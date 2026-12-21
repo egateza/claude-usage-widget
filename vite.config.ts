@@ -7,7 +7,7 @@ const root = resolve(import.meta.dirname, "ui");
 export default defineConfig({
   root,
   clearScreen: false,
-  server: { port: 1420, strictPort: true },
+  server: { port: 1430, strictPort: true },
   build: {
     outDir: resolve(import.meta.dirname, "dist"),
     emptyOutDir: true,

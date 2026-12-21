@@ -13,6 +13,9 @@ use crate::store::{self, SessionRecord};
 /// Largest stdin accepted from Claude Code.
 const MAX_INPUT: u64 = 1024 * 1024;
 
+/// Set for the previous statusline command, so a widget it runs skips its own passthrough.
+const NESTED_ENV: &str = "CUW_STATUSLINE_NESTED";
+
 /// `claude-usage-widget statusline`: called by Claude Code on every update
 /// with JSON on stdin. Saves the session record, then prints either the
 /// user's previous statusline output or the widget's own line.
@@ -30,7 +33,10 @@ pub fn run_statusline(base: &Path) -> i32 {
         let _ = store::write(base, r);
     }
 
+    // A previous command that runs the widget again must not chain forever.
+    let nested = std::env::var_os(NESTED_ENV).is_some();
     let output = claude_settings::previous_command(&cfg)
+        .filter(|_| !nested)
         .and_then(|cmd| run_passthrough(cmd, &input))
         .unwrap_or_else(|| {
             let i18n = I18n::new(i18n::resolve(&cfg.locale));
@@ -46,6 +52,7 @@ pub fn run_statusline(base: &Path) -> i32 {
 /// returns its stdout, or `None` if it failed or printed nothing.
 fn run_passthrough(command: &str, input: &[u8]) -> Option<String> {
     let mut child = shell(command)
+        .env(NESTED_ENV, "1")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())

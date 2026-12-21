@@ -462,10 +462,12 @@ dependencies = [
 
 [[package]]
 name = "claude-usage-widget"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "cuw-core",
  "notify-debouncer-mini",
+ "reqwest",
+ "rustls",
  "serde",
  "serde_json",
  "tauri",
@@ -638,7 +640,7 @@ dependencies = [
 
 [[package]]
 name = "cuw-core"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "chrono",
  "dirs",

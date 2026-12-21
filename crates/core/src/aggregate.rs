@@ -4,6 +4,7 @@
 use serde::Serialize;
 
 use crate::activity::{Activity, LimitHit, SessionActivity};
+use crate::oauth_usage::ApiQuota;
 use crate::store::{RateWindow, SessionRecord};
 
 /// Without a statusline update for this long, the widget counts as offline.
@@ -71,24 +72,32 @@ pub struct Aggregator {
 }
 
 impl Aggregator {
-    /// Builds the snapshot from statusline `records` (any order) and
-    /// transcript `activity` at time `now` (epoch ms).
+    /// Builds the snapshot from statusline `records` (any order), the usage
+    /// endpoint's `api` quota and transcript `activity` at time `now` (epoch ms).
     pub fn snapshot(
         &mut self,
         records: &[SessionRecord],
+        api: Option<&ApiQuota>,
         activity: &Activity,
         now: i64,
     ) -> UsageSnapshot {
         let mut sorted: Vec<&SessionRecord> = records.iter().collect();
         sorted.sort_by_key(|r| std::cmp::Reverse(r.received_at));
 
-        // Limits are per account: take them from the newest record that has any.
+        // Limits are per account: take them from the newest report that has
+        // any, a statusline record or the usage endpoint.
         let with_limits = sorted
             .iter()
-            .find(|r| r.five_hour.is_some() || r.seven_day.is_some());
-        let quota_updated_at = with_limits.map(|r| r.received_at);
-        let mut five = with_limits.and_then(|r| current(r.five_hour.as_ref(), now));
-        let mut seven = with_limits.and_then(|r| current(r.seven_day.as_ref(), now));
+            .find(|r| r.five_hour.is_some() || r.seven_day.is_some())
+            .map(|r| (r.received_at, &r.five_hour, &r.seven_day));
+        let from_api = api.map(|q| (q.fetched_at, &q.five_hour, &q.seven_day));
+        let newest = match (with_limits, from_api) {
+            (Some(s), Some(a)) => Some(if a.0 > s.0 { a } else { s }),
+            (s, a) => s.or(a),
+        };
+        let quota_updated_at = newest.map(|(at, _, _)| at);
+        let mut five = newest.and_then(|(_, f, _)| current(f.as_ref(), now));
+        let mut seven = newest.and_then(|(_, _, s)| current(s.as_ref(), now));
         // A limit hit newer than the last statusline report means 100% until it resets.
         for hit in &activity.limit_hits {
             if hit.at <= quota_updated_at.unwrap_or(0) {
@@ -233,7 +242,7 @@ mod tests {
             rec("mid", now - 2 * MIN, Some((40.0, far)), Some((85.0, far))),
             rec("new", now - MIN, None, None),
         ];
-        let s = Aggregator::default().snapshot(&records, &Activity::default(), now);
+        let s = Aggregator::default().snapshot(&records, None, &Activity::default(), now);
         assert_eq!(s.five_hour.unwrap().used_pct, 40.0);
         assert_eq!(s.peak_pct, Some(85.0));
         assert_eq!(s.mood, Mood::Panic);
@@ -252,13 +261,14 @@ mod tests {
         let now = 100 * MIN;
         let s = Aggregator::default().snapshot(
             &[rec("a", now - 11 * MIN, None, None)],
+            None,
             &Activity::default(),
             now,
         );
         assert!(!s.online);
         assert_eq!(s.mood, Mood::Offline);
         assert!(s.sessions.is_empty());
-        let s = Aggregator::default().snapshot(&[], &Activity::default(), now);
+        let s = Aggregator::default().snapshot(&[], None, &Activity::default(), now);
         assert_eq!(s.mood, Mood::Offline);
     }
 
@@ -269,19 +279,21 @@ mod tests {
         let records = vec![rec("a", before - MIN, Some((100.0, reset_s)), None)];
         let mut agg = Aggregator::default();
         assert_eq!(
-            agg.snapshot(&records, &Activity::default(), before).mood,
+            agg.snapshot(&records, None, &Activity::default(), before)
+                .mood,
             Mood::Sleep
         );
 
         let after = reset_s * 1000 + 1000;
-        let s = agg.snapshot(&records, &Activity::default(), after);
+        let s = agg.snapshot(&records, None, &Activity::default(), after);
         assert_eq!(s.five_hour.as_ref().unwrap().used_pct, 0.0);
         assert!(s.just_reset);
         assert_eq!(s.mood, Mood::Fresh);
 
         let later = after + FRESH_MS + 1000;
         assert_eq!(
-            agg.snapshot(&records, &Activity::default(), later).mood,
+            agg.snapshot(&records, None, &Activity::default(), later)
+                .mood,
             Mood::Idle
         );
     }
@@ -293,17 +305,20 @@ mod tests {
         let mut agg = Aggregator::default();
         let s = agg.snapshot(
             &[rec("a", now, Some((5.0, far)), None)],
+            None,
             &Activity::default(),
             now,
         );
         assert!(!s.just_reset);
         agg.snapshot(
             &[rec("a", now, Some((90.0, far)), None)],
+            None,
             &Activity::default(),
             now + 1,
         );
         let s = agg.snapshot(
             &[rec("a", now + 2, Some((3.0, far)), None)],
+            None,
             &Activity::default(),
             now + 2,
         );
@@ -330,7 +345,7 @@ mod tests {
             }],
             limit_hits: vec![],
         };
-        let s = Aggregator::default().snapshot(&records, &activity, now);
+        let s = Aggregator::default().snapshot(&records, None, &activity, now);
         assert!(s.online);
         assert_eq!(s.mood, Mood::Idle);
         assert_eq!(
@@ -344,6 +359,39 @@ mod tests {
             s.sessions.is_empty(),
             "statusline record is older than 10 min"
         );
+
+        // The usage endpoint fills in for the missing statusline.
+        let api = ApiQuota {
+            five_hour: Some(RateWindow {
+                used_pct: 64.0,
+                resets_at: Some(far),
+            }),
+            seven_day: None,
+            fetched_at: now - 2 * MIN,
+        };
+        let s = Aggregator::default().snapshot(&records, Some(&api), &activity, now);
+        assert_eq!(s.quota_updated_at, Some(now - 2 * MIN));
+        assert_eq!(s.peak_pct, Some(64.0));
+        assert_eq!(s.mood, Mood::Alert);
+    }
+
+    #[test]
+    fn newer_statusline_wins_over_older_api_quota() {
+        let now = 100 * MIN;
+        let far = 10_000_000_000;
+        let records = vec![rec("cli", now - MIN, Some((20.0, far)), None)];
+        let api = ApiQuota {
+            five_hour: Some(RateWindow {
+                used_pct: 90.0,
+                resets_at: Some(far),
+            }),
+            seven_day: None,
+            fetched_at: now - 5 * MIN,
+        };
+        let s = Aggregator::default().snapshot(&records, Some(&api), &Activity::default(), now);
+        assert_eq!(s.five_hour.unwrap().used_pct, 20.0);
+        let s = Aggregator::default().snapshot(&[], Some(&api), &Activity::default(), now);
+        assert_eq!(s.five_hour.unwrap().used_pct, 90.0);
     }
 
     #[test]
@@ -361,7 +409,7 @@ mod tests {
             sessions: vec![],
             limit_hits: vec![hit(now - 2 * MIN)],
         };
-        let s = Aggregator::default().snapshot(&records, &activity, now);
+        let s = Aggregator::default().snapshot(&records, None, &activity, now);
         assert_eq!(s.five_hour.as_ref().unwrap().used_pct, 100.0);
         assert_eq!(s.mood, Mood::Sleep);
 
@@ -370,15 +418,15 @@ mod tests {
             limit_hits: vec![hit(now - 40 * MIN)],
             ..activity
         };
-        let s = Aggregator::default().snapshot(&records, &activity, now);
+        let s = Aggregator::default().snapshot(&records, None, &activity, now);
         assert_eq!(s.five_hour.unwrap().used_pct, 70.0);
     }
 
     #[test]
     fn same_as_ignores_the_clock() {
         let mut agg = Aggregator::default();
-        let a = agg.snapshot(&[], &Activity::default(), 1);
-        let b = agg.snapshot(&[], &Activity::default(), 2);
+        let a = agg.snapshot(&[], None, &Activity::default(), 1);
+        let b = agg.snapshot(&[], None, &Activity::default(), 2);
         assert!(a.same_as(&b));
     }
 }

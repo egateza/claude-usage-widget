@@ -9,6 +9,7 @@ mod console;
 mod media;
 mod panel;
 mod pet;
+mod quota_api;
 mod stats;
 mod tray;
 mod updater;

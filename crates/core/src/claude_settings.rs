@@ -75,8 +75,47 @@ pub fn is_ours(status_line: &Value) -> bool {
         .get("command")
         .and_then(Value::as_str)
         .is_some_and(|cmd| {
-            cmd.contains(EXE_MARKER) && cmd.trim_end().ends_with(&format!(" {SUBCOMMAND}"))
+            let Some(exe) = cmd.trim_end().strip_suffix(&format!(" {SUBCOMMAND}")) else {
+                return false;
+            };
+            let exe = exe.trim().trim_matches(|c| c == '"' || c == '\'');
+            names_widget(exe) || long_path(exe).is_some_and(|p| names_widget(&p))
         })
+}
+
+/// Whether an executable path is the widget's, ignoring case.
+fn names_widget(exe: &str) -> bool {
+    exe.to_ascii_lowercase().contains(EXE_MARKER)
+}
+
+/// Long form of an 8.3 path such as `C:/Users/me/AppData/Local/CLAUDE~4/CLAUDE~1.EXE`
+/// (which [`command_for`] writes and which does not contain [`EXE_MARKER`]).
+#[cfg(windows)]
+fn long_path(path: &str) -> Option<String> {
+    use std::ffi::{OsStr, OsString};
+    use std::os::windows::ffi::{OsStrExt, OsStringExt};
+    use windows_sys::Win32::Storage::FileSystem::GetLongPathNameW;
+
+    if !path.contains('~') {
+        return None;
+    }
+    let wide: Vec<u16> = OsStr::new(path).encode_wide().chain(Some(0)).collect();
+    let mut buf = vec![0u16; 1024];
+    // SAFETY: `wide` is NUL-terminated and `buf` has the length we pass.
+    let len = unsafe { GetLongPathNameW(wide.as_ptr(), buf.as_mut_ptr(), buf.len() as u32) };
+    if len == 0 || len as usize >= buf.len() {
+        return None;
+    }
+    Some(
+        OsString::from_wide(&buf[..len as usize])
+            .to_string_lossy()
+            .into_owned(),
+    )
+}
+
+#[cfg(not(windows))]
+fn long_path(_path: &str) -> Option<String> {
+    None
 }
 
 /// The shell command of a saved user statusline, if it is a command one.
@@ -314,6 +353,33 @@ mod tests {
         );
         assert_eq!(read(&dir)["statusLine"], previous);
         assert_eq!(cfg.previous_status_line, None);
+    }
+
+    #[test]
+    fn recognises_own_command_in_any_form() {
+        let ours = |c: &str| is_ours(&json!({"type": "command", "command": c}));
+        assert!(ours("/opt/cuw/claude-usage-widget statusline"));
+        assert!(ours(
+            "\"C:/Program Files/Claude Usage Widget/Claude-Usage-Widget.exe\" statusline"
+        ));
+        assert!(!ours("/opt/cuw/claude-usage-widget"));
+        assert!(!ours("~/.claude/my.sh statusline"));
+    }
+
+    /// The installed command uses the 8.3 path, which lacks the marker.
+    #[cfg(windows)]
+    #[test]
+    fn recognises_own_short_path_command() {
+        let t = tempfile::tempdir().unwrap();
+        let dir = t.path().join("Claude Usage Widget");
+        std::fs::create_dir(&dir).unwrap();
+        let exe = dir.join("claude-usage-widget.exe");
+        std::fs::write(&exe, b"").unwrap();
+        let cmd = command_for(&exe);
+        assert!(
+            is_ours(&json!({"type": "command", "command": cmd})),
+            "{cmd}"
+        );
     }
 
     #[test]

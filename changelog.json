@@ -1,4 +1,16 @@
 {
+  "0.3.1": {
+    "en": [
+      "The 5-hour and weekly usage now also shows when you use Claude Code from VS Code, the SDK or other clients, not just the terminal: the widget asks Claude for it with your Claude Code login.",
+      "Fixed: after an update, the statusline could keep starting the widget over and over.",
+      "The pet's usage bars stay visible on dark desktops, even at 0%."
+    ],
+    "id": [
+      "Pemakaian 5 jam dan mingguan kini juga tampil saat kamu memakai Claude Code dari VS Code, SDK atau klien lain, bukan hanya terminal: widget memintanya ke Claude dengan login Claude Code kamu.",
+      "Diperbaiki: setelah pembaruan, statusline bisa menjalankan widget berulang-ulang tanpa henti.",
+      "Bar pemakaian di pet tetap terlihat di desktop gelap, bahkan saat 0%."
+    ]
+  },
   "0.3.0": {
     "en": [
       "The pet reacts to what you play: headphones and dancing for music, popcorn for videos (the robot drinks oil).",

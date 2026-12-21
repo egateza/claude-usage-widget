@@ -7,6 +7,13 @@ Data comes from Claude Code's statusline: the widget registers itself as the sta
 records the `rate_limits` (5-hour and weekly) and session info Claude Code sends, and keeps your
 previous statusline working by running it for you.
 
+Claude Code sends those limits to a statusline only in the terminal CLI. For VS Code, SDK and other
+sessions the widget asks Claude's usage endpoint (the data behind `/usage`) every few minutes, signed
+in with the token Claude Code keeps in `~/.claude/.credentials.json`. The token is only read, never
+refreshed or stored; when it has expired the widget waits for Claude Code to renew it. The endpoint
+is not documented, and on macOS Claude Code keeps the token in the Keychain, so there only the
+statusline is used.
+
 It also reads the Claude Code transcripts (`~/.claude/projects/**/*.jsonl`, written by every
 client: CLI, VS Code, SDK) to tell whether Claude Code is in use and to show daily statistics:
 responses, tool uses, code edits, active time and tokens.
@@ -82,7 +89,8 @@ can't be updated.
 
 ```
 locales/        UI text for Rust and TypeScript (en is the fallback)
-crates/core/    GUI-free logic: statusline parsing, session store, settings.json install, i18n,
+crates/core/    GUI-free logic: statusline parsing, usage endpoint parsing, session store,
+                settings.json install, i18n,
                 transcript activity and statistics
 src-tauri/      tray app and the `statusline` subcommand entry point
 ui/             web UI for the widget windows (one page per window)

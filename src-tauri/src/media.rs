@@ -35,6 +35,8 @@ const SUPPORTED: bool = cfg!(any(windows, target_os = "linux", target_os = "maco
 #[serde(rename_all = "lowercase")]
 pub enum MediaKind {
     Music,
+    // macOS only sees music apps.
+    #[cfg_attr(target_os = "macos", allow(dead_code))]
     Video,
 }
 

@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      // Vite dev server on :1420; debug builds load the UI from it (devUrl).
+      // Vite dev server on :1430; debug builds load the UI from it (devUrl).
       "label": "ui: dev server",
       "type": "npm",
       "script": "dev",

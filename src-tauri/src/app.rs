@@ -14,7 +14,7 @@ use tauri::{AppHandle, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, Wind
 use crate::panel::TrayAnchor;
 use crate::stats::StatsState;
 use crate::updater::UpdaterState;
-use crate::{commands, media, panel, pet, stats, tray, updater, usage, whats_new};
+use crate::{commands, media, panel, pet, quota_api, stats, tray, updater, usage, whats_new};
 
 pub const PANEL: &str = "panel";
 
@@ -91,6 +91,7 @@ pub fn run() {
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
             tray::create(app.handle())?;
             usage::start(app.handle());
+            quota_api::start(app.handle());
             stats::start(app.handle());
             media::start(app.handle());
             updater::start(app.handle());

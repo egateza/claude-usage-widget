@@ -11,6 +11,7 @@ pub mod cli;
 pub mod config;
 pub mod fsutil;
 pub mod i18n;
+pub mod oauth_usage;
 pub mod paths;
 pub mod stats;
 pub mod statusline;
